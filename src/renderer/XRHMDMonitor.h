@@ -3,6 +3,7 @@
 #pragma once
 
 #include <atomic>
+#include <cstdint>
 #include <condition_variable>
 #include <memory>
 #include <mutex>
@@ -82,7 +83,7 @@ private:
    std::thread m_worker;
    int m_leaseCount = 0;
    int m_exclusiveCount = 0;
-   void* m_probeInstance = nullptr; // Live probe instance (XrInstance), owned by the worker thread
+   uint64_t m_probeInstance = 0; // Live probe instance (XrInstance: a pointer on 64-bit builds, a 64-bit integer on 32-bit ones), owned by the worker thread
    bool m_probeCreating = false; // The worker is inside or committed to an instance creation attempt
    bool m_runtimeLossSuspend = false; // Instance loss observed: no automatic recreation until all leases are released
    std::atomic<Availability> m_availability { Availability::Unknown };
