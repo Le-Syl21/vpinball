@@ -1647,6 +1647,24 @@ void Player::ProcessOSMessages(const bool isInitialized)
          RequestCloseFromOS();
          break;
 
+#if defined(__linux__) && !defined(__ANDROID__)
+      case SDL_EVENT_WINDOW_FOCUS_GAINED:
+      case SDL_EVENT_WINDOW_FOCUS_LOST:
+         // On Wayland SDL_WINDOW_NOT_FOCUSABLE cannot be honored (the protocol has no way for
+         // a client to refuse keyboard focus, and the compositor focuses the last mapped
+         // toplevel of the focused application), so revealing an ancillary window steals
+         // the keyboard focus from the playfield. When the focus went to another window of
+         // this application (never a legitimate user target since all ancillary windows are
+         // output only), take it back. A lost focus event also happens during player
+         // destruction when the main window is destroyed: ignore it.
+         if (m_closing != CS_CLOSED && !IsVR() && !m_playfieldWnd->IsFocused() && SDL_GetKeyboardFocus() != nullptr)
+         {
+            PLOGI << "Focus was taken by an ancillary window, handing it back to the playfield";
+            m_playfieldWnd->RaiseAndFocus();
+         }
+         break;
+#endif
+
       case SDL_EVENT_WINDOW_HDR_STATE_CHANGED:
          // SDR white point or HDR headroom changed, as reported by SDL (Windows display configuration changes, Wayland compositor, window moved to another display).
          // The tonemapping, UI and ancillary window conversions read them each frame. A HDR on/off switch is only reported (needs a restart)
