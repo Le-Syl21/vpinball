@@ -106,10 +106,13 @@ jobs:
 
   build-desktop:
     name: Build ${{ matrix.artifact_prefix }}-${{ matrix.platform }}-${{ matrix.arch }}-${{ matrix.config }}
-    runs-on: ${{ matrix.os }}
+    # Our own Mac when the variable MAC_RUNNER names it, never for a pull request.
+    runs-on: ${{ matrix.os == 'macos-latest' && github.event_name != 'pull_request' && vars.MAC_RUNNER || matrix.os }}
     needs: [ context, version, matrix ]
     env:
       PACKAGE_PREFIX: ${{ matrix.artifact_prefix }}
+      # The dependencies hold absolute paths, so our own Mac keeps its own cache.
+      CACHE_PREFIX: ${{ matrix.os == 'macos-latest' && github.event_name != 'pull_request' && vars.MAC_RUNNER && 'own-' || '' }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.matrix.outputs.desktop) }}
@@ -124,10 +127,17 @@ jobs:
           else
             /c/msys64/usr/bin/bash.exe -l -c "pacman -S --noconfirm mingw-w64-i686-gcc mingw-w64-i686-zlib mingw-w64-i686-libwinpthread mingw-w64-i686-libiconv mingw-w64-i686-ninja mingw-w64-i686-cmake"
           fi
-      - if: (matrix.platform == 'macos')
+      - if: (matrix.platform == 'macos' && runner.environment == 'github-hosted')
         run: |
           brew install bison autoconf automake libtool nasm create-dmg
           echo "$(brew --prefix bison)/bin" >> $GITHUB_PATH
+      - if: (matrix.platform == 'macos' && runner.environment == 'self-hosted')
+        run: |
+          echo "/usr/local/build-tools/bin" >> $GITHUB_PATH
+      - if: (matrix.platform == 'macos')
+        run: |
+          # Some dependencies do not name a macOS version and take the one of the build machine.
+          echo "MACOSX_DEPLOYMENT_TARGET=14.0" >> $GITHUB_ENV
       - if: (matrix.platform == 'linux')
         run: |
           sudo apt-get update
@@ -146,9 +156,9 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: external
-          key: ${{ matrix.platform }}-${{ matrix.arch }}-${{ matrix.config }}-external-${{ env.EXT_HASH }}
+          key: ${{ env.CACHE_PREFIX }}${{ matrix.platform }}-${{ matrix.arch }}-${{ matrix.config }}-external-${{ env.EXT_HASH }}
           restore-keys: |
-            ${{ matrix.platform }}-${{ matrix.arch }}-${{ matrix.config }}-external-
+            ${{ env.CACHE_PREFIX }}${{ matrix.platform }}-${{ matrix.arch }}-${{ matrix.config }}-external-
       - name: Build external cache
         run: |
           if [[ "${{ matrix.platform }}" == "windows-mingw" ]]; then
@@ -171,7 +181,7 @@ jobs:
         uses: actions/cache/save@v5
         with:
           path: external
-          key: ${{ matrix.platform }}-${{ matrix.arch }}-${{ matrix.config }}-external-${{ env.EXT_HASH }}
+          key: ${{ env.CACHE_PREFIX }}${{ matrix.platform }}-${{ matrix.arch }}-${{ matrix.config }}-external-${{ env.EXT_HASH }}
       - if: ((matrix.platform == 'windows' || matrix.platform == 'windows-mingw') && matrix.type == 'BGFX' && !matrix.standalone)
         name: Package third-party artifacts
         run: |
@@ -250,7 +260,8 @@ jobs:
               sleep 10
             done
           fi
-          create-dmg \
+          # No Finder on our own Mac to arrange the window: it gets the layout Finder saved once.
+          create-dmg ${{ runner.environment == 'self-hosted' && '--skip-jenkins --add-file .DS_Store ../../apps/macos/dmg.DS_Store 0 0' || '' }} \
             --volname "${PACKAGE_PREFIX}-${{ needs.version.outputs.tag }}-${{ matrix.platform }}-${{ matrix.arch }}-${{ matrix.config }}" \
             --volicon ../../apps/macos/VPinballX.icns \
             --window-pos 200 120 \
