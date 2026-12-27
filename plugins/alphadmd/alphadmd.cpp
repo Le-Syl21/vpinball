@@ -408,7 +408,7 @@ private:
       const int offset = 128 * y + x;
       for (int seg = 0; seg < nSeg; seg++)
       {
-         const float v = clamp(lum[seg], 0.01f, 1.f);
+         const float v = clamp(lum[seg], 0.f, 1.f);
          for (int i = 0; i < display.segs[seg].nDots; i++)
          {
             const int pos = 128 * display.segs[seg].dots[i][1] + display.segs[seg].dots[i][0] + offset;
