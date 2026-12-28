@@ -1501,6 +1501,7 @@ PropBoolDyn(PluginDMDUtil, Enable, "Enable"s, "Enable DMDUtil plugin"s, false);
 PropBoolDyn(PluginFlexDMD, Enable, "Enable"s, "Enable FlexDMD plugin"s, true);
 PropBoolDyn(PluginPinMAME, Enable, "Enable"s, "Enable PinMAME plugin"s, true);
 PropBoolDyn(PluginPUP, Enable, "Enable"s, "Enable PinUp Player plugin"s, true);
+PropBoolDyn(PluginPyProcGame, Enable, "Enable"s, "Enable P-ROC games plugin"s, true);
 PropBoolDyn(PluginNixie, Enable, "Enable"s, "Enable Nixie plugin"s, true);
 PropBoolDyn(PluginSerum, Enable, "Enable"s, "Enable Serum plugin"s, true);
 PropBoolDyn(PluginWMP, Enable, "Enable"s, "Enable WMP plugin"s, true);

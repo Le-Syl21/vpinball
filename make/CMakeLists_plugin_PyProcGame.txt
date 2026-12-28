@@ -1,0 +1,25 @@
+# plugin CMake file to be included in main project CMakelists
+
+# --- P-ROC games plugin (https://github.com/Le-Syl21/vpx-pyprocgame), fetched already built by external.sh ---
+
+set(PYPROCGAME_DIR "${CMAKE_SOURCE_DIR}/third-party/plugins/${PLATFORM}-${ARCH}/pyprocgame")
+
+if(BUILD_SHARED AND EXISTS "${PYPROCGAME_DIR}")
+   if(PLATFORM STREQUAL "macos" AND BUILD_APP)
+      # codesign takes every file of PlugIns for code: the Python modules go in Resources
+      set(PYPROCGAME_DEST "$<TARGET_FILE_DIR:vpinball>/../Resources/plugins/pyprocgame")
+      set(PYPROCGAME_LINK
+         COMMAND "${CMAKE_COMMAND}" -E make_directory "${PLUGINS_DIR}"
+         COMMAND "${CMAKE_COMMAND}" -E create_symlink "../Resources/plugins/pyprocgame" "${PLUGINS_DIR}/pyprocgame"
+      )
+   else()
+      set(PYPROCGAME_DEST "${PLUGINS_DIR}/pyprocgame")
+      set(PYPROCGAME_LINK "")
+   endif()
+
+   add_custom_target(PyProcGamePlugin ALL
+      COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PYPROCGAME_DIR}" "${PYPROCGAME_DEST}"
+      ${PYPROCGAME_LINK}
+      VERBATIM
+   )
+endif()

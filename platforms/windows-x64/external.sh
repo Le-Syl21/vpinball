@@ -23,6 +23,7 @@ echo "  BGFX_PATCH_SHA: ${BGFX_PATCH_SHA}"
 echo "  PINMAME_SHA: ${PINMAME_SHA}"
 echo "  PINMAME_MEMMAPS_SHA: ${PINMAME_MEMMAPS_SHA}"
 echo "  PINMAME_GAMEDEFS_SHA: ${PINMAME_GAMEDEFS_SHA}"
+echo "  PYPROCGAME_VERSION: ${PYPROCGAME_VERSION}"
 echo "  OPENXR_SHA: ${OPENXR_SHA}"
 echo "  LIBDMDUTIL_SHA: ${LIBDMDUTIL_SHA}"
 echo "  LIBSERUM_SHA: ${LIBSERUM_SHA}"
@@ -260,6 +261,28 @@ if [ "${PINMAME_DATA_EXPECTED_SHA}" != "${PINMAME_DATA_FOUND_SHA}" ]; then
    mv pinmame-game-defs-${PINMAME_GAMEDEFS_SHA} gamedefs
 
    echo "$PINMAME_DATA_EXPECTED_SHA" > cache.txt
+
+   cd ..
+fi
+
+#
+# fetch the P-ROC games plugin, released already built and signed
+#
+
+PYPROCGAME_FOUND_VERSION="$([ -f pyprocgame/cache.txt ] && cat pyprocgame/cache.txt || echo "")"
+
+if [ "${PYPROCGAME_VERSION}" != "${PYPROCGAME_FOUND_VERSION}" ]; then
+   echo "Fetching the P-ROC games plugin. Expected: ${PYPROCGAME_VERSION}, Found: ${PYPROCGAME_FOUND_VERSION}"
+
+   rm -rf pyprocgame
+   mkdir pyprocgame
+   cd pyprocgame
+
+   curl -sfL https://github.com/Le-Syl21/vpx-pyprocgame/releases/download/v${PYPROCGAME_VERSION}/vpx-pyprocgame-${PYPROCGAME_VERSION}-windows-x64.zip -o pyprocgame.zip
+   cmake -E tar xf pyprocgame.zip
+   rm pyprocgame.zip
+
+   echo "$PYPROCGAME_VERSION" > cache.txt
 
    cd ..
 fi
@@ -870,6 +893,10 @@ mkdir -p ../../../third-party/memmaps
 cp -r pinmame-data/memmaps/index.json pinmame-data/memmaps/maps pinmame-data/memmaps/platforms ../../../third-party/memmaps/
 mkdir -p ../../../third-party/gamedefs
 cp -r pinmame-data/gamedefs/catalog pinmame-data/gamedefs/machines pinmame-data/gamedefs/controllers ../../../third-party/gamedefs/
+
+rm -rf ../../../third-party/plugins/windows-x64/pyprocgame
+mkdir -p ../../../third-party/plugins/windows-x64
+cp -r pyprocgame/pyprocgame ../../../third-party/plugins/windows-x64/
 
 cp openxr/openxr/build/src/loader/${BUILD_TYPE}/openxr_loader64.lib ../../../third-party/build-libs/windows-x64
 cp openxr/openxr/build/src/loader/${BUILD_TYPE}/openxr_loader64.dll ../../../third-party/runtime-libs/windows-x64

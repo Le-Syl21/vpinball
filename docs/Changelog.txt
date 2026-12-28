@@ -286,6 +286,7 @@ FEATURES:
   . Inspector: opens a local web server that shows dynamic played machine game states
   . PinMAME: a direct interface to PinMAME with some exclusive bonus features like full alphanumeric segment fading
   . PinUp: a preliminary port of PinUp Player that renders and animates video backglass, topper and fullDMD display
+  . P-ROC games: plays the games written for the P-ROC board (Cactus Canyon Continued, Judge Dredd,...) from a pyprocgame folder next to the table
   . Remote Control: a plugin that allows to control an instance of VPX from another running instance. For example running VPX on a little controller PC that communicates with a more powerful computer that runs VPX driving a VR headset
   . Nixie: a tool to provide default score rendering (for example DMD, but also supporting alphanumeric segment displays, including dimmed segments)
   . Serum: a DMD colorizer
