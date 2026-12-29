@@ -203,6 +203,10 @@ void GameSession::ConfigureTableSession(Player &host, const bool isInitial)
    host.m_hapticVolume = dequantizeUnsignedPercent(host.m_ptable->GetSettings().GetPlayer_HapticVolume());
    host.UpdateVolume();
 
+   // Loudness: the audio lanes get the gain derived from the previous sessions of the table, and are measured for the next ones
+   host.m_audioPlayer->EndLoudnessSession();
+   host.SetLoudness(host.m_ptable->GetSettings().GetPlayer_Loudness(), host.m_ptable->GetSettings().GetPlayer_LoudnessTarget());
+
    PLOGI << "Initializing inputs & implicit objects"; // For profiling
 
    // Apply the (eventually per table overridden) keyboard nudge settings to the input live state
@@ -623,6 +627,7 @@ void GameSession::ShutdownTableSession(Player& host)
    host.m_pauseMusicRefCount = 0;
    if (host.m_audioLaneMixer)
       host.m_audioLaneMixer->ClearLanes();
+   host.m_audioPlayer->EndLoudnessSession(); // Once every source is stopped
 
    delete m_physics;
    m_physics = nullptr;

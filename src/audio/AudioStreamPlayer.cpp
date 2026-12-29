@@ -64,11 +64,13 @@ struct vpx_stream_data_source
 static ma_data_source_vtable vpx_stream_ds_vtable = { vpx_stream_data_source::Read, vpx_stream_data_source::Seek, vpx_stream_data_source::GetDataFormat,
    vpx_stream_data_source::GetCursor, vpx_stream_data_source::GetLength, vpx_stream_data_source::SetLooping, 0 };
 
-std::unique_ptr<AudioStreamPlayer> AudioStreamPlayer::Create(const AudioPlayer* audioPlayer, int frequency, int channels, bool isFloat)
+std::unique_ptr<AudioStreamPlayer> AudioStreamPlayer::Create(const AudioPlayer* audioPlayer, int frequency, int channels, bool isFloat, void* output)
 {
    ma_engine* engine = audioPlayer->GetEngine(SoundOutTypes::SNDOUT_BACKGLASS);
    if (engine == nullptr || frequency <= 0 || (channels != 1 && channels != 2))
       return nullptr;
+   if (output == nullptr)
+      output = ma_engine_get_endpoint(engine);
 
    std::unique_ptr<AudioStreamPlayer> player(new AudioStreamPlayer());
    player->m_frequency = static_cast<uint32_t>(frequency);
@@ -114,7 +116,7 @@ std::unique_ptr<AudioStreamPlayer> AudioStreamPlayer::Create(const AudioPlayer* 
       }
       player->m_vpxMixNode->mode = frontLeft ? SoundMixMode::BackglassFrontLeft : SoundMixMode::Backglass;
       player->m_vpxMixNode->volume = 1.f; // Volume is applied on the sound, not on the mixing node
-      ma_node_attach_output_bus(player->m_vpxMixNode.get(), 0, ma_engine_get_endpoint(engine), 0);
+      ma_node_attach_output_bus(player->m_vpxMixNode.get(), 0, output, 0);
    }
 
    // TODO a stream not at the engine rate goes through the sound's pitch resampler, which miniaudio runs without low-pass filter
@@ -133,7 +135,7 @@ std::unique_ptr<AudioStreamPlayer> AudioStreamPlayer::Create(const AudioPlayer* 
    config.channelsOut = (player->m_spatialSource || player->m_vpxMixNode) ? static_cast<ma_uint32>(channels) : 0;
    config.pInitialAttachment = player->m_spatialSource ? static_cast<ma_node*>(player->m_spatialSource->GetNode())
       : player->m_vpxMixNode                           ? static_cast<ma_node*>(player->m_vpxMixNode.get())
-                                                       : ma_engine_get_endpoint(engine);
+                                                       : static_cast<ma_node*>(output);
    if (ma_sound_init_ex(engine, &config, player->m_sound.get()) != MA_SUCCESS)
    {
       player->m_sound = nullptr;

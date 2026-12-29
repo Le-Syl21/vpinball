@@ -24,7 +24,8 @@ struct vpx_stream_data_source;
 class AudioStreamPlayer
 {
 public:
-   static std::unique_ptr<AudioStreamPlayer> Create(const AudioPlayer* audioPlayer, int frequency, int channels, bool isFloat);
+   // output: node of the backglass engine the stream is mixed on (the bus of its audio lane), its endpoint if null
+   static std::unique_ptr<AudioStreamPlayer> Create(const AudioPlayer* audioPlayer, int frequency, int channels, bool isFloat, void* output = nullptr);
    ~AudioStreamPlayer();
 
    void Enqueue(const uint8_t* buffer, int length);
