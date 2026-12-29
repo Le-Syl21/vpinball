@@ -75,6 +75,10 @@ loudness normalisation.
 The levels are persisted, so they survive a restart, and they can be overridden
 per table like any other property.
 
+In the `loudness` branch of this fork, [Loudness](loudness_eng.html) sets these
+levels by itself, from what each source was measured at while the table was
+played.
+
 ## What changed around it
 
 | Commit | Change |

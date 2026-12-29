@@ -76,6 +76,10 @@ naturel où accrocher une normalisation de niveau sonore.
 Les niveaux sont persistés, donc ils survivent à un redémarrage, et ils peuvent
 être surchargés par table comme n'importe quelle autre propriété.
 
+Dans la branche `loudness` de ce fork, [Loudness](loudness_fra.html) règle ces
+niveaux tout seul, à partir de ce que chaque source a donné à la mesure pendant
+que la table était jouée.
+
 ## Ce qui a changé autour
 
 | Commit | Changement |
