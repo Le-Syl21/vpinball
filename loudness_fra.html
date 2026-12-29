@@ -94,7 +94,7 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <main>
 <nav><a href="https://github.com/Le-Syl21/vpinball/blob/master/docs/10.9.0/README.md#-français">← Index</a><a href="loudness_eng.html" lang="en">English</a></nav>
 <h1>Loudness</h1>
-<p class="lede">Une table chuchote, la suivante hurle. Avec Loudness, VPX joue toutes les tables au même niveau, et laisse le mixage de chaque table tel que son auteur l'a fait.</p>
+<p class="lede">Une table chuchote, la suivante hurle. Avec Loudness, VPX joue toutes les tables au même niveau. Chaque source sonore est montée ou baissée en bloc : ce qui a été mixé à l'intérieur reste tel quel.</p>
 <p class="note"><strong>Prototype.</strong> Loudness n'existe que dans le fork <a href="https://github.com/Le-Syl21/vpinball/tree/loudness">Le-Syl21/vpinball</a> et dans <a href="https://github.com/Le-Syl21/vpinball/releases">ses versions compilées</a>, où il est éteint tant que tu ne l'allumes pas. Il ne fait pas partie de VPX 10.9.0. Il a été essayé sur macOS en stéréo et sur un cabinet Linux en 7.1, par la mesure seulement : personne ne l'a encore écouté, et la vitesse à laquelle une table rejoint son niveau pendant sa première partie reste à régler à l'oreille.</p>
 
 <h2 id="change">Ce que ça change</h2>
@@ -199,16 +199,16 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 
 <h2 id="rules">Deux règles</h2>
 <h3>Un seul gain par source</h3>
-<p>Loudness ne compresse pas, et ne retouche pas le volume en cours de route. Une source est montée ou baissée en bloc : le knocker reste aussi loin au-dessus de la musique que l'auteur l'a voulu. Sur une table qu'il connaît, le gain est là dès la première seconde et ne bouge plus de toute la partie, sauf si tu changes toi-même un réglage. Sur une table qu'il ne connaît pas encore, il apprend le gain pendant que tu joues et y amène la source une fois, en douceur : voir <em>Comment il apprend une table</em>.</p>
+<p>Loudness ne compresse pas, et ne retouche pas le volume en cours de route. Une source est montée ou baissée en bloc : dans une ROM, la voix reste aussi loin au-dessus de la musique que ses auteurs l'ont voulu, et parmi les sons mécaniques d'une table, le knocker reste aussi loin au-dessus des flippers. Sur une table qu'il connaît, le gain est là dès la première seconde et ne bouge plus de toute la partie, sauf si tu changes toi-même un réglage. Sur une table qu'il ne connaît pas encore, il apprend le gain pendant que tu joues et y amène la source une fois, en douceur : voir <em>Comment il apprend une table</em>.</p>
 <figure><div class="plate"><svg viewBox="0 0 760 250" role="img" aria-label="Un seul gain par source">
-<text class="t tb" x="10" y="16">Tel que la table le joue</text>
+<text class="t tb" x="10" y="16">Une ROM telle qu'elle joue</text>
 <line class="axis" x1="10" y1="200" x2="230" y2="200"/>
 <rect class="bar" x="26" y="130" width="44" height="70" rx="3"/>
 <text class="ts tm" x="48" y="217" text-anchor="middle">musique</text>
 <rect class="bar" x="94" y="100" width="44" height="100" rx="3"/>
 <text class="ts tm" x="116" y="217" text-anchor="middle">voix</text>
 <rect class="bar" x="162" y="50" width="44" height="150" rx="3"/>
-<text class="ts tm" x="184" y="217" text-anchor="middle">knocker</text>
+<text class="ts tm" x="184" y="217" text-anchor="middle">jingle</text>
 <text class="t tb" x="270" y="16">Avec Loudness</text>
 <text class="ts tm" x="270" y="33">tout baisse d'autant</text>
 <line class="axis" x1="270" y1="200" x2="490" y2="200"/>
@@ -217,7 +217,7 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <rect class="bar on" x="354" y="140" width="44" height="60" rx="3"/>
 <text class="ts tm" x="376" y="217" text-anchor="middle">voix</text>
 <rect class="bar on" x="422" y="90" width="44" height="110" rx="3"/>
-<text class="ts tm" x="444" y="217" text-anchor="middle">knocker</text>
+<text class="ts tm" x="444" y="217" text-anchor="middle">jingle</text>
 <path class="brace" d="M476 90 h6 V170 h-6"/>
 <text class="ts ta" x="270" y="240">écarts gardés</text>
 <text class="t tb" x="530" y="16">Avec un compresseur</text>
@@ -228,13 +228,13 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <rect class="bar off" x="614" y="128" width="44" height="72" rx="3"/>
 <text class="ts tm" x="636" y="217" text-anchor="middle">voix</text>
 <rect class="bar off" x="682" y="116" width="44" height="84" rx="3"/>
-<text class="ts tm" x="704" y="217" text-anchor="middle">knocker</text>
+<text class="ts tm" x="704" y="217" text-anchor="middle">jingle</text>
 <path class="brace" d="M736 116 h6 V138 h-6"/>
 <text class="ts tm" x="530" y="240">écarts perdus</text>
 <path class="brace" d="M216 50 h6 V130 h-6"/>
-</svg></div><figcaption>Un gain fixe déplace les trois sons ensemble. Un compresseur les rapprocherait les uns des autres, ce qui change le mixage.</figcaption></figure>
+</svg></div><figcaption>Un seul gain déplace les trois sons de la ROM ensemble. Un compresseur les rapprocherait les uns des autres, ce qui change le mixage.</figcaption></figure>
 <h3>Toutes les sources visent le même niveau</h3>
-<p>La ROM, un pack AltSound, un pack PuP, un jeu P-ROC, les sons mécaniques de la table, sa musique : chacun est amené au même niveau moyen, la cible. C'est −28 LUFS tant que tu ne la changes pas.</p>
+<p>La ROM, un pack AltSound, un pack PuP, un jeu P-ROC, les sons mécaniques de la table, sa musique : chacun est amené au même niveau moyen, la cible. C'est −28 LUFS tant que tu ne la changes pas. L'équilibre entre les sources d'une table change donc : sur Attack from Mars la ROM monte de 11 dB et les sons mécaniques baissent de 10 dB. Il devient le même sur toutes les tables, et c'est toi qui le règles avec les deux volumes principaux, une fois pour toutes les tables (voir <em>Où ça se place dans VPX</em>).</p>
 
 <h2 id="where">Où ça se place dans VPX</h2>
 <p>VPX mélange le son par voies. La table en a deux : ce qu'elle joue sur les enceintes du plateau, et ce qu'elle joue sur celles du fronton, musique comprise. Chaque plugin qui joue du son a la sienne : PinMAME pour la ROM, AltSound, PuP, un jeu P-ROC. Loudness mesure chaque voie et lui donne son gain, puis un limiteur surveille chaque sortie.</p>
