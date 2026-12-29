@@ -123,7 +123,7 @@ SoundPlayer::SoundPlayer(const AudioPlayer* audioPlayer, const std::filesystem::
             }
             m_vpxMixNode->mode = m_audioPlayer->GetBackglassMode() == SNDCFG_BGFRONTLEFT ? SoundMixMode::BackglassFrontLeft // Downmix to front left
                                                                                          : SoundMixMode::Backglass; // Output to front channels
-            ma_node_attach_output_bus(m_vpxMixNode.get(), 0, ma_engine_get_endpoint(engine), 0);
+            ma_node_attach_output_bus(m_vpxMixNode.get(), 0, m_audioPlayer->GetMixOutput(m_outputTarget), 0);
          }
 
          m_sound = std::make_unique<ma_sound>();
@@ -223,7 +223,7 @@ SoundPlayer::SoundPlayer(const AudioPlayer* audioPlayer, Sound* sound, SoundOutT
                ? SoundMixMode::PlayfieldNoFront // Output to multi channel, keeping front empty
                : m_audioPlayer->GetSoundMode3D(m_outputTarget) == SNDCFG_SND3DFRONTRIGHT ? SoundMixMode::PlayfieldFrontRight // Output to front right channel only
                                                                                          : SoundMixMode::Playfield; // Output to multi channel
-            ma_node_attach_output_bus(m_vpxMixNode.get(), 0, ma_engine_get_endpoint(engine), 0);
+            ma_node_attach_output_bus(m_vpxMixNode.get(), 0, m_audioPlayer->GetMixOutput(m_outputTarget), 0);
          }
 
          // Setup to:

@@ -97,7 +97,8 @@ public:
 
    // Audio stream, rendered through the backglass engine (spatially positioned in VR), applying backglass global volume
    using AudioStreamID = std::shared_ptr<class AudioStreamPlayer>; // opaque pointer as objects are always owned by AudioPlayer without any public API
-   AudioStreamID OpenAudioStream(const string& name, int frequency, int channels, bool isFloat);
+   // lane: the audio lane the stream belongs to (its level is set as a whole, see LoudnessNormalizer), empty for none
+   AudioStreamID OpenAudioStream(const string& name, int frequency, int channels, bool isFloat, const string& lane = string());
    // Sample rate of the engine the audio streams are played on (0 if unknown): a stream at this rate is not resampled (Thread safe)
    unsigned int GetStreamOutputSampleRate() const;
    bool IsOpened(const AudioStreamID& stream) const;
@@ -161,6 +162,17 @@ public:
    SoundConfigTypes GetHapticMode() const { return m_hapticMode; }
    BackglassConfigTypes GetBackglassMode() const { return m_backglassMode; }
 
+   // Loudness (see LoudnessNormalizer): from one table to the next, the audio lanes are brought to the same loudness
+   // by a gain fixed for the session, and a limiter on each output keeps their sum from saturating.
+   // measureFile holds what the previous sessions of the table measured, and is updated when the session ends.
+   void BeginLoudnessSession(const std::filesystem::path& measureFile, float targetLUFS);
+   void EndLoudnessSession();
+   bool IsLoudnessActive() const;
+   void SetLoudnessMeasuring(bool measuring); // Whether the table is being played: only then what it plays is measured
+   class LoudnessNormalizer* GetLoudnessNormalizer() const { return m_loudnessNormalizer.get(); }
+   // Node of an engine the sounds of an output are attached to: the bus of its lane, or the endpoint (haptic output)
+   void* GetMixOutput(SoundOutTypes out) const;
+
    // State of an output as opened, for diagnostics
    struct OutputInfo
    {
@@ -172,6 +184,13 @@ public:
       unsigned int periodFrames = 0; // Device period, an approximation of the output buffering
       bool spatial = false;          // Spatial (binaural) rendering enabled
       bool spatialReady = false;     // The binaural renderer was configured (its HRTF loaded): spatial audio is silent otherwise
+      // Final mix, since the last BeginLoudnessSession (or the creation of the output)
+      uint64_t frames = 0;
+      uint64_t overFullScaleSamples = 0; // Samples over full scale in the mix of the engine (before the limiter if it is active)
+      float peak = 0.f;                  // Highest sample of that mix
+      bool limiting = false;             // The output limiter is active (loudness session)
+      uint64_t limitedFrames = 0;        // Frames the limiter lowered
+      float limiterMinGain = 1.f;        // Lowest gain it applied
    };
    OutputInfo GetOutputInfo(SoundOutTypes out) const;
    bool IsSameDevice(SoundOutTypes a, SoundOutTypes b) const; // Both outputs use the same selected device
@@ -223,6 +242,8 @@ private:
    vector<AudioStreamID> m_pendingDeleteAudioStreams;
 
    std::unique_ptr<class SoundPlayer> m_music;
+
+   std::unique_ptr<class LoudnessNormalizer> m_loudnessNormalizer;
 
    std::unique_ptr<ma_context> m_maContext;
    std::unique_ptr<ma_device_ex> m_backglassDevice;

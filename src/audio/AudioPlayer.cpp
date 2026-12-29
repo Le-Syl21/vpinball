@@ -3,7 +3,9 @@
 #include "core/stdafx.h"
 #include "AudioPlayer.h"
 #include "AudioStreamPlayer.h"
+#include "LoudnessNormalizer.h"
 #include "MixNode.h"
+#include "OutputLimiter.h"
 #include "SoundPlayer.h"
 #include "utils/denormals.h"
 #include <SDL3/SDL.h>
@@ -70,7 +72,16 @@ struct ma_device_ex
    // u8/s16 device: its format. miniaudio renders f32 into floatBuffer for it, converted with dither in ma_audio_callback_playback__sdl
    ma_format ditherFormat = ma_format_unknown;
    vector<float> floatBuffer;
+   // Final mix of the device: counts what passes full scale, and limits it during a loudness session
+   VPX::OutputStage outputStage;
 };
+
+// Data callback of the devices: the mix of the engine, then the output stage (the f32 mix is only clipped afterwards, by miniaudio)
+static void ma_device_data_callback__vpx(ma_device* pDevice, void* pFramesOut, const void* pFramesIn, ma_uint32 frameCount)
+{
+   ma_engine_data_callback_internal(pDevice, pFramesOut, pFramesIn, frameCount);
+   reinterpret_cast<ma_device_ex*>(pDevice)->outputStage.Process(static_cast<float*>(pFramesOut), frameCount);
+}
 
 static ma_result ma_context_enumerate_devices__sdl(ma_context* pContext, ma_enum_devices_callback_proc callback, void* pUserData)
 {
@@ -383,7 +394,8 @@ AudioPlayer::AudioPlayer(const string& backglassDevice, const string& playfieldD
          result = ma_engine_init(&engineConfig, engine.get());
          if (result == MA_SUCCESS)
          {
-            device->device.onData = ma_engine_data_callback_internal;
+            device->outputStage.Init(device->device.sampleRate, device->device.playback.channels);
+            device->device.onData = ma_device_data_callback__vpx;
             device->device.pUserData = engine.get();
             ma_engine_start(engine.get());
          }
@@ -401,6 +413,8 @@ AudioPlayer::AudioPlayer(const string& backglassDevice, const string& playfieldD
          device = nullptr;
       }
    };
+
+   m_loudnessNormalizer = std::make_unique<LoudnessNormalizer>();
 
    initOutput(m_backglassAudioDevice, "backglass", m_backglassDevice, m_backglassEngine);
    initOutput(m_playfieldAudioDevice, "playfield", m_playfieldDevice, m_playfieldEngine);
@@ -422,6 +436,8 @@ AudioPlayer::~AudioPlayer()
    m_music = nullptr;
    m_playfieldSpatial = nullptr;
    m_backglassSpatial = nullptr;
+   if (m_loudnessNormalizer)
+      m_loudnessNormalizer->ReleaseBuses(); // Nodes of the engines
    if (m_backglassEngine)
       ma_engine_uninit(m_backglassEngine.get());
    if (m_playfieldEngine)
@@ -451,6 +467,61 @@ void AudioPlayer::SetMainVolume(float backglassVolume, float playfieldVolume, fl
          player->SetMainVolume(backglassVolume, playfieldVolume, hapticVolume);
    for (const auto& player : m_audioStreams)
       player->SetMainVolume(backglassVolume);
+   if (m_loudnessNormalizer)
+      m_loudnessNormalizer->SetMainVolume(backglassVolume, playfieldVolume);
+}
+
+void* AudioPlayer::GetMixOutput(const SoundOutTypes out) const
+{
+   ma_engine* const engine = GetEngine(out);
+   if (engine == nullptr)
+      return nullptr;
+   if (out == SoundOutTypes::SNDOUT_HAPTIC || m_loudnessNormalizer == nullptr)
+      return ma_engine_get_endpoint(engine);
+   // The 2 internal lanes: what the table plays on the playfield, and on the backglass (sounds and music)
+   return out == SoundOutTypes::SNDOUT_TABLE ? m_loudnessNormalizer->GetLaneBus(engine, "Playfield"s, LoudnessNormalizer::Output::Playfield)
+                                             : m_loudnessNormalizer->GetLaneBus(engine, "Backglass"s, LoudnessNormalizer::Output::Backglass);
+}
+
+void AudioPlayer::BeginLoudnessSession(const std::filesystem::path& measureFile, const float targetLUFS)
+{
+   if (m_loudnessNormalizer == nullptr)
+      return;
+   m_loudnessNormalizer->SetMainVolume(m_backglassVolume, m_playfieldVolume);
+   m_loudnessNormalizer->BeginSession(measureFile, targetLUFS);
+   for (ma_device_ex* const device : { m_backglassDevice.get(), m_playfieldDevice.get() })
+      if (device)
+      {
+         device->outputStage.ResetStats();
+         device->outputStage.SetLimiting(true);
+      }
+}
+
+void AudioPlayer::EndLoudnessSession()
+{
+   if (!IsLoudnessActive())
+      return;
+   m_loudnessNormalizer->EndSession();
+   for (const SoundOutTypes out : { SoundOutTypes::SNDOUT_BACKGLASS, SoundOutTypes::SNDOUT_TABLE })
+   {
+      ma_device_ex* const device = out == SoundOutTypes::SNDOUT_TABLE ? m_playfieldDevice.get() : m_backglassDevice.get();
+      if (device == nullptr)
+         continue;
+      const OutputInfo info = GetOutputInfo(out);
+      PLOGI << std::format("Loudness of the {} output: {} samples over full scale before the limiter (peak {:.1f} dBFS), limiter active {:.3f} % of {:.0f} s, largest reduction {:.1f} dB",
+         out == SoundOutTypes::SNDOUT_TABLE ? "playfield" : "backglass", info.overFullScaleSamples, info.peak > 0.f ? 20.f * log10f(info.peak) : -1000.f,
+         info.frames == 0 ? 0. : 100. * static_cast<double>(info.limitedFrames) / static_cast<double>(info.frames),
+         info.sampleRate == 0 ? 0. : static_cast<double>(info.frames) / info.sampleRate, info.limiterMinGain < 1.f ? -20.f * log10f(info.limiterMinGain) : 0.f);
+      device->outputStage.SetLimiting(false);
+   }
+}
+
+bool AudioPlayer::IsLoudnessActive() const { return m_loudnessNormalizer && m_loudnessNormalizer->IsActive(); }
+
+void AudioPlayer::SetLoudnessMeasuring(const bool measuring)
+{
+   if (m_loudnessNormalizer)
+      m_loudnessNormalizer->SetMeasuring(measuring);
 }
 
 unsigned int AudioPlayer::GetStreamOutputSampleRate() const
@@ -487,6 +558,13 @@ AudioPlayer::OutputInfo AudioPlayer::GetOutputInfo(SoundOutTypes out) const
       info.spatial = true;
       info.spatialReady = mixer->IsBinauralReady();
    }
+   const OutputStage::Stats stats = device->outputStage.GetStats();
+   info.frames = stats.frames;
+   info.overFullScaleSamples = stats.overFullScaleSamples;
+   info.peak = stats.peak;
+   info.limiting = device->outputStage.IsLimiting();
+   info.limitedFrames = stats.limitedFrames;
+   info.limiterMinGain = stats.minGain;
    return info;
 }
 
@@ -522,10 +600,13 @@ void AudioPlayer::ReleaseFinishedStreams()
    std::erase_if(m_pendingDeleteAudioStreams, [](const AudioStreamID& player) { return player->IsFinished(); });
 }
 
-AudioPlayer::AudioStreamID AudioPlayer::OpenAudioStream(const string& name, int frequency, int channels, bool isFloat)
+AudioPlayer::AudioStreamID AudioPlayer::OpenAudioStream(const string& name, int frequency, int channels, bool isFloat, const string& lane)
 {
    ReleaseFinishedStreams();
-   std::unique_ptr<AudioStreamPlayer> audioStream = AudioStreamPlayer::Create(this, frequency, channels, isFloat);
+   // The stream is mixed on the bus of its lane, if it has one
+   void* const output = (lane.empty() || m_loudnessNormalizer == nullptr || m_backglassEngine == nullptr) ? nullptr
+      : m_loudnessNormalizer->GetLaneBus(m_backglassEngine.get(), lane, LoudnessNormalizer::Output::Backglass);
+   std::unique_ptr<AudioStreamPlayer> audioStream = AudioStreamPlayer::Create(this, frequency, channels, isFloat, output);
    if (audioStream == nullptr)
       return nullptr;
    AudioStreamID stream = std::move(audioStream);

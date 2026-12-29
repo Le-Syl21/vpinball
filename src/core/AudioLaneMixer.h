@@ -75,6 +75,7 @@ private:
       AudioSrcId source = {};
       bool overriden = false;
       float mixerVolume = 1.f;
+      string endpointId; // Identifies the lane in the settings and for the loudness equalization
       ankerl::unordered_dense::map<uint64_t, std::shared_ptr<VPX::AudioStreamPlayer>> streams;
    };
    ankerl::unordered_dense::map<uint64_t, AudioLane> m_audioLanes;

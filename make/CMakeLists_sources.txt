@@ -16,9 +16,15 @@ set(VPX_SOURCES
    src/audio/AudioPlayer.h
    src/audio/AudioStreamPlayer.cpp
    src/audio/AudioStreamPlayer.h
+   src/audio/LoudnessMeter.cpp
+   src/audio/LoudnessMeter.h
+   src/audio/LoudnessNormalizer.cpp
+   src/audio/LoudnessNormalizer.h
    src/audio/MixNode.cpp
    src/audio/MixNode.h
    src/audio/OpusDecoder.h
+   src/audio/OutputLimiter.cpp
+   src/audio/OutputLimiter.h
    src/audio/SoundPlayer.cpp
    src/audio/SoundPlayer.h
    src/audio/SpatialAudio.cpp

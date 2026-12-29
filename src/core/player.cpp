@@ -2230,6 +2230,17 @@ void Player::FinishFrame()
    if ((m_pauseTimeTarget > 0) && (m_pauseTimeTarget <= m_time_msec))
       SetPlayState(false);
 
+   // Loudness measures what the table plays during a game, not in attract mode: while a ball has been moving lately
+   if (m_audioPlayer->IsLoudnessActive())
+   {
+      static constexpr float minBallSpeed = 1.f; // VP units per 10 ms, about 5 cm/s: a ball at rest in a trough or a lock still jitters
+      static constexpr uint32_t holdMs = 15000; // A ball held by a scoop or a lock during a game
+      for (const Ball *const ball : m_vball)
+         if (ball->GetVelocity().LengthSquared() > minBallSpeed * minBallSpeed)
+            m_lastBallMoveTimeMs = m_time_msec;
+      m_audioPlayer->SetLoudnessMeasuring(m_lastBallMoveTimeMs != 0 && (m_time_msec - m_lastBallMoveTimeMs) < holdMs);
+   }
+
    // Remove ball from table (but they may outlive as they may be in use for rendering) for balls that may have been destroyed from scripts
    for (Ball *const pBall : m_vballDelete)
    {

@@ -203,6 +203,20 @@ void GameSession::ConfigureTableSession(Player &host, const bool isInitial)
    host.m_hapticVolume = dequantizeUnsignedPercent(host.m_ptable->GetSettings().GetPlayer_HapticVolume());
    host.UpdateVolume();
 
+   // Loudness: the audio lanes get the gain derived from the previous sessions of the table, and are measured for the next ones.
+   // The measurements are kept with the user files of the table, only for sessions that are played
+   if (host.m_ptable->GetSettings().GetPlayer_Loudness() && !host.IsEditorMode() && (host.m_playMode != Player::PlayMode::CaptureAttract)
+      && (host.m_playMode != Player::PlayMode::Frontend))
+   {
+      const std::filesystem::path userPath = g_app->m_fileLocator.GetTablePath(host.m_ptable, FileLocator::TableSubFolder::User, true);
+      if (!userPath.empty())
+      {
+         host.m_audioPlayer->BeginLoudnessSession(userPath / (host.m_ptable->m_filename.stem().string() + ".loudness.ini"), host.m_ptable->GetSettings().GetPlayer_LoudnessTarget());
+         host.m_lastBallMoveTimeMs = 0;
+         host.m_audioPlayer->SetLoudnessMeasuring(false); // Until a ball moves, see Player::FinishFrame
+      }
+   }
+
    PLOGI << "Initializing inputs & implicit objects"; // For profiling
 
    // Apply the (eventually per table overridden) keyboard nudge settings to the input live state
@@ -609,6 +623,7 @@ void GameSession::ShutdownTableSession(Player& host)
    host.m_pauseMusicRefCount = 0;
    if (host.m_audioLaneMixer)
       host.m_audioLaneMixer->ClearLanes();
+   host.m_audioPlayer->EndLoudnessSession(); // Once every source is stopped
 
    delete m_physics;
    m_physics = nullptr;

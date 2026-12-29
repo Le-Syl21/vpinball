@@ -15,6 +15,14 @@ AudioSettingsPage::AudioSettingsPage()
 {
 }
 
+void AudioSettingsPage::Open(bool isBackwardAnimation)
+{
+   InGameUIPage::Open(isBackwardAnimation);
+   const Settings& settings = GetSettings();
+   m_pendingLoudness = settings.GetPlayer_Loudness();
+   m_pendingLoudnessTarget = settings.GetPlayer_LoudnessTarget();
+}
+
 void AudioSettingsPage::BuildPage()
 {
    // Recreate the audio player after an audio setup change (device, output mode, spatial mode),
@@ -88,7 +96,30 @@ void AudioSettingsPage::BuildPage()
          m_player->UpdateVolume();
       }));
 
+   AddItem(std::make_unique<InGameUIItem>(InGameUIItem::LabelType::Header, "Loudness"s));
+
+   AddItem(std::make_unique<InGameUIItem>( //
+      Settings::m_propPlayer_Loudness, //
+      [this]() { return m_pendingLoudness; }, //
+      [this](bool v)
+      {
+         m_pendingLoudness = v;
+         NotifyApplyOnNextStart();
+      }));
+
+   AddItem(std::make_unique<InGameUIItem>( //
+      Settings::m_propPlayer_LoudnessTarget, 1.f, "%4.1f LUFS"s, //
+      [this]() { return m_pendingLoudnessTarget; }, //
+      [this](float, float v)
+      {
+         m_pendingLoudnessTarget = v;
+         NotifyApplyOnNextStart();
+      }));
+
    AddItem(std::make_unique<InGameUIItem>(InGameUIItem::LabelType::Header, "Audio Source Levels"s));
+
+   if (m_player->m_audioPlayer->IsLoudnessActive())
+      AddItem(std::make_unique<InGameUIItem>(InGameUIItem::LabelType::Info, "'Loudness' sets the level of the audio sources: the gains below are not used."s));
 
    unsigned int getAudioSrcMsgId = m_player->m_pluginManager.GetMsgAPI().GetMsgID(CTLPI_NAMESPACE, CTLPI_AUDIO_GET_SRC_MSG);
    const vector<AudioSrcId> audioSrcs
