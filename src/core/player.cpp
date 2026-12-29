@@ -2376,6 +2376,32 @@ void Player::SetAudioLaneMixerVolume(uint64_t laneId, float volume) { m_audioLan
 
 void Player::UpdateVolume() { m_audioPlayer->SetMainVolume(m_backglassVolume, m_playfieldVolume, m_hapticVolume); }
 
+std::filesystem::path Player::GetLoudnessFile() const
+{
+   // The measurements are kept with the user files of the table
+   const std::filesystem::path userPath = g_app->m_fileLocator.GetTablePath(m_ptable, FileLocator::TableSubFolder::User, true);
+   return userPath.empty() ? userPath : userPath / (m_ptable->m_filename.stem().string() + ".loudness.ini");
+}
+
+void Player::SetLoudness(const bool enable, const float targetLUFS)
+{
+   // Only for sessions that are played
+   const bool played = !IsEditorMode() && (m_playMode != PlayMode::CaptureAttract) && (m_playMode != PlayMode::Frontend);
+   const std::filesystem::path file = (enable && played) ? GetLoudnessFile() : std::filesystem::path();
+   if (file.empty())
+      m_audioPlayer->EndLoudnessSession();
+   else if (m_audioPlayer->IsLoudnessActive())
+      m_audioPlayer->SetLoudnessTarget(targetLUFS);
+   else
+   {
+      m_audioPlayer->BeginLoudnessSession(file, targetLUFS);
+      m_lastBallMoveTimeMs = 0;
+      m_audioPlayer->SetLoudnessMeasuring(false); // Until a ball moves, see FinishFrame
+   }
+}
+
+void Player::ResetLoudnessMeasurements() { m_audioPlayer->ResetLoudnessMeasurements(GetLoudnessFile()); }
+
 void Player::PauseMusic()
 {
    if (m_pauseMusicRefCount == 0)

@@ -46,6 +46,10 @@ private:
 };
 
 // What an output device does with its final mix: counts what passes full scale, and limits it when asked to.
+// The limiter can be switched while the device plays: the output then moves between the direct and the limited mix,
+// which are 2 ms apart, over kFadeMs, with neither a gap nor a step (what has a half period near these 2 ms is
+// weakened for the time of the fade). During the fade to the limited mix, the direct one is clipped at the ceiling
+// of the limiter, so nothing passes it from the first frame after SetLimiting(true).
 // Process is called on the audio thread, the rest from any thread.
 class OutputStage final
 {
@@ -59,6 +63,8 @@ public:
       float minGain = 1.f; // Lowest gain applied by the limiter
    };
 
+   static constexpr float kFadeMs = 10.f;
+
    void Init(unsigned int sampleRate, unsigned int channels);
    void SetLimiting(bool limit) { m_limit.store(limit, std::memory_order_relaxed); }
    bool IsLimiting() const { return m_limit.load(std::memory_order_relaxed); }
@@ -71,7 +77,12 @@ public:
 private:
    OutputLimiter m_limiter;
    unsigned int m_channels = 0;
-   bool m_wasLimiting = false;
+   // Audio thread
+   bool m_limiterRunning = false; // The limiter is fed: limiting, or fading out of it
+   float m_limitedShare = 0.f; // Of the limited mix in the output: 0 direct, 1 limited
+   float m_fadeStep = 1.f; // Per frame
+   unsigned int m_fadeHold = 0; // Frames left before fading to the limited mix, while its delay line fills
+   std::vector<float> m_direct;
    std::atomic<bool> m_limit { false };
    std::atomic<bool> m_resetStats { false };
    std::atomic<uint64_t> m_frames { 0 };

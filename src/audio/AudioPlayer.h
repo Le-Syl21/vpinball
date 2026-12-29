@@ -167,6 +167,9 @@ public:
    // measureFile holds what the previous sessions of the table measured, and is updated when the session ends.
    void BeginLoudnessSession(const std::filesystem::path& measureFile, float targetLUFS);
    void EndLoudnessSession();
+   void SetLoudnessTarget(float targetLUFS); // Of the running session: the gains follow at once
+   // Forgets what was measured for a table: the running session starts measuring again, and measureFile is deleted
+   void ResetLoudnessMeasurements(const std::filesystem::path& measureFile);
    bool IsLoudnessActive() const;
    void SetLoudnessMeasuring(bool measuring); // Whether the table is being played: only then what it plays is measured
    class LoudnessNormalizer* GetLoudnessNormalizer() const { return m_loudnessNormalizer.get(); }

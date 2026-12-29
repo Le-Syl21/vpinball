@@ -16,7 +16,7 @@ PropBool(Editor, DisableHash, "Disable File Validation"s, "Disable file integrit
 PropInt(Player, MusicVolume, "Backglass Volume"s, "Main volume for music and sound played from the backglass speakers"s, 0, 100, 100);
 PropInt(Player, SoundVolume, "Playfield Volume"s, "Main volume for mechanical sounds coming from the playfield"s, 0, 100, 100);
 PropInt(Player, HapticVolume, "Haptic Volume"s, "Main volume for haptic feedback output"s, 0, 100, 100);
-PropBool(Player, Loudness, "Loudness"s, "Play every table at the same loudness: each audio source is measured during play and gets one fixed gain from the next start of the table"s, false);
+PropBool(Player, Loudness, "Loudness"s, "Play every table at the same loudness: each audio source is measured while the table is played, and gets one fixed gain from what its previous games measured"s, false);
 PropFloatStepped(Player, LoudnessTarget, "Loudness Target"s, "Loudness (in LUFS) each audio source is brought to when 'Loudness' is enabled"s, -40.f, -14.f, 0.5f, -28.f);
 PropStringDyn(Player, SoundDeviceBG, "Backglass Sound Device"s, "Select backglass sound device"s, ""s);
 PropStringDyn(Player, SoundDevice, "Playfield Sound Device"s, "Select playfield sound device"s, ""s);

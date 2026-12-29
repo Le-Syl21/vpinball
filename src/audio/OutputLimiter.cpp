@@ -94,6 +94,8 @@ void OutputStage::Init(const unsigned int sampleRate, const unsigned int channel
 {
    m_channels = channels;
    m_limiter.Init(sampleRate, channels);
+   m_fadeStep = sampleRate == 0 ? 1.f : 1000.f / (kFadeMs * static_cast<float>(sampleRate));
+   m_direct.reserve(static_cast<size_t>(sampleRate) * channels / 10); // More than a device asks for at once
 }
 
 OutputStage::Stats OutputStage::GetStats() const
@@ -134,13 +136,42 @@ void OutputStage::Process(float* frames, const unsigned int frameCount)
    stats.frames += frameCount;
 
    const bool limit = m_limit.load(std::memory_order_relaxed);
-   if (limit)
+   if (limit && !m_limiterRunning)
    {
-      if (!m_wasLimiting)
-         m_limiter.Reset();
-      stats.minGain = min(stats.minGain, m_limiter.Process(frames, frameCount, &stats.limitedFrames));
+      m_limiter.Reset();
+      m_limiterRunning = true;
+      m_limitedShare = 0.f;
+      m_fadeHold = m_limiter.GetLatencyFrames();
    }
-   m_wasLimiting = limit;
+   if (m_limiterRunning && limit && m_limitedShare == 1.f)
+      stats.minGain = min(stats.minGain, m_limiter.Process(frames, frameCount, &stats.limitedFrames));
+   else if (m_limiterRunning)
+   {
+      // Switched a moment ago: the output moves between the direct mix and the limited one
+      m_direct.assign(frames, frames + sampleCount);
+      stats.minGain = min(stats.minGain, m_limiter.Process(frames, frameCount, &stats.limitedFrames));
+      for (unsigned int frame = 0, i = 0; frame < frameCount; frame++)
+      {
+         if (!limit)
+            m_limitedShare = max(0.f, m_limitedShare - m_fadeStep);
+         else if (m_fadeHold > 0)
+            m_fadeHold--;
+         else
+            m_limitedShare = min(1.f, m_limitedShare + m_fadeStep);
+         if (m_limitedShare == 1.f)
+         {
+            i += m_channels; // The limited mix, as it is
+            continue;
+         }
+         for (unsigned int ch = 0; ch < m_channels; ch++, i++)
+         {
+            const float direct = limit ? clamp(m_direct[i], -OutputLimiter::kCeiling, OutputLimiter::kCeiling) : m_direct[i];
+            frames[i] = m_limitedShare == 0.f ? direct : direct + (frames[i] - direct) * m_limitedShare;
+         }
+      }
+      if (!limit && m_limitedShare == 0.f)
+         m_limiterRunning = false;
+   }
 
    m_frames.store(stats.frames, std::memory_order_relaxed);
    m_overFullScaleSamples.store(stats.overFullScaleSamples, std::memory_order_relaxed);

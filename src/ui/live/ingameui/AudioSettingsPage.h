@@ -18,9 +18,9 @@ private:
    void BuildPage() override;
 
    bool m_lockVolume = true;
-   // Applied when a table starts: the gains of a game are fixed
-   bool m_pendingLoudness = false;
-   float m_pendingLoudnessTarget = -28.f;
+   bool m_loudness = false;
+   float m_loudnessTarget = -28.f;
+   unsigned int m_resetNotifId = 0;
    vector<string> m_devices;
    vector<string> m_hapticDevices;
 };

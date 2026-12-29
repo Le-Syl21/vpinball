@@ -41,6 +41,12 @@ struct LoudnessNormalizer::Lane
    std::mutex mutex; // Guards the meter, between the audio thread and the session
    LoudnessMeter meter; // What the lane played during the session
    std::atomic<float> gain { 1.f };
+   // Audio thread: a gain changed while the lane plays is reached in kGainRampMs, see OnProcess
+   float appliedGain = 1.f; // Gain of the last frame played
+   float rampTarget = 1.f;
+   float rampStep = 0.f; // Per frame
+   unsigned int rampFrames = 1;
+   ma_uint64 lastTime = ~0ull, nextTime = 0; // Time of the graph when the lane last played, and when what it played ends
    std::atomic<float> measureScale { 0.f }; // Brings the samples back to main volumes at 100 %. 0: not measured
 };
 
@@ -74,7 +80,35 @@ void LoudnessNormalizer::OnProcess(void* pNode, const float** ppFramesIn, uint32
 
    const float gain = lane->gain.load(std::memory_order_relaxed);
    const size_t sampleCount = static_cast<size_t>(frameCount) * channels;
-   if (gain == 1.f)
+
+   // A lane is only processed while one of its sources plays. If it was silent since the gain changed, there is
+   // nothing to smooth: its next sound has the new gain from its first sample
+   const ma_uint64 now = ma_node_graph_get_time(ma_engine_get_node_graph(lane->engine));
+   if (now < lane->lastTime || now > lane->nextTime)
+      lane->appliedGain = lane->rampTarget = gain;
+   lane->lastTime = now;
+   lane->nextTime = now + *pFrameCountOut;
+
+   if (gain != lane->appliedGain)
+   {
+      // Changed while the lane plays: the new gain is reached in kGainRampMs, without a step in the signal
+      if (gain != lane->rampTarget)
+      {
+         lane->rampTarget = gain;
+         lane->rampStep = (gain - lane->appliedGain) / static_cast<float>(lane->rampFrames);
+      }
+      float current = lane->appliedGain;
+      for (ma_uint32 frame = 0, i = 0; frame < frameCount; frame++)
+      {
+         current += lane->rampStep;
+         if ((lane->rampStep >= 0.f) == (current >= gain))
+            current = gain;
+         for (ma_uint32 ch = 0; ch < channels; ch++, i++)
+            out[i] = in[i] * current;
+      }
+      lane->appliedGain = current;
+   }
+   else if (gain == 1.f)
       memcpy(out, in, sampleCount * sizeof(float));
    else
       for (size_t i = 0; i < sampleCount; i++)
@@ -97,6 +131,9 @@ void* LoudnessNormalizer::GetLaneBus(ma_engine* engine, const string& laneId, co
    lane->engine = engine;
    lane->output = output;
    lane->bus.lane = lane.get();
+   if (IsActive())
+      lane->gain = GetStoredGain(laneId);
+   lane->rampFrames = max(1u, static_cast<unsigned int>(static_cast<float>(ma_engine_get_sample_rate(engine)) * kGainRampMs / 1000.f));
    const ma_uint32 channels = ma_engine_get_channels(engine);
    ma_node_config config = ma_node_config_init();
    config.vtable = &vtable;
@@ -111,13 +148,15 @@ void* LoudnessNormalizer::GetLaneBus(ma_engine* engine, const string& laneId, co
    ma_node_attach_output_bus(&lane->bus.node, 0, ma_engine_get_endpoint(engine), 0);
    lane->meter.Init(ma_engine_get_sample_rate(engine), channels);
    if (IsActive())
-   {
-      if (const auto it = m_stored.find(laneId); it != m_stored.end())
-         lane->gain = ComputeGain(it->second.histogram.GetIntegratedLoudness(), it->second.histogram.GetGatedSeconds(), it->second.peak, m_target);
       UpdateMeasureScale(*lane);
-   }
    m_lanes.push_back(std::move(lane));
    return &m_lanes.back()->bus.node;
+}
+
+float LoudnessNormalizer::GetStoredGain(const string& laneId) const
+{
+   const auto it = m_stored.find(laneId);
+   return it == m_stored.end() ? 1.f : ComputeGain(it->second.histogram.GetIntegratedLoudness(), it->second.histogram.GetGatedSeconds(), it->second.peak, m_target);
 }
 
 void LoudnessNormalizer::ReleaseBuses()
@@ -170,9 +209,45 @@ void LoudnessNormalizer::BeginSession(const std::filesystem::path& measureFile, 
          std::lock_guard laneLock(lane->mutex);
          lane->meter.Clear();
       }
-      const auto it = m_stored.find(lane->id);
-      lane->gain = it == m_stored.end() ? 1.f : ComputeGain(it->second.histogram.GetIntegratedLoudness(), it->second.histogram.GetGatedSeconds(), it->second.peak, m_target);
+      lane->gain = GetStoredGain(lane->id);
       UpdateMeasureScale(*lane);
+   }
+}
+
+void LoudnessNormalizer::SetTarget(const float targetLUFS)
+{
+   std::lock_guard lock(m_mutex);
+   m_target = targetLUFS;
+   if (IsActive())
+      for (const auto& lane : m_lanes)
+         lane->gain = GetStoredGain(lane->id);
+}
+
+float LoudnessNormalizer::GetTarget() const
+{
+   std::lock_guard lock(m_mutex);
+   return m_target;
+}
+
+void LoudnessNormalizer::ResetMeasurements()
+{
+   if (!IsActive())
+      return;
+   std::lock_guard lock(m_mutex);
+   m_stored.clear();
+   m_lastReport.clear();
+   for (const auto& lane : m_lanes)
+   {
+      lane->gain = 1.f;
+      std::lock_guard laneLock(lane->mutex);
+      lane->meter.Clear();
+   }
+   if (!m_measureFile.empty())
+   {
+      std::error_code ec;
+      std::filesystem::remove(m_measureFile, ec);
+      if (ec)
+         PLOGE << "Failed to delete the loudness measurements " << m_measureFile << ": " << ec.message();
    }
 }
 

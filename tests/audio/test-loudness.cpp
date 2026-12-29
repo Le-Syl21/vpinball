@@ -367,6 +367,120 @@ TEST_CASE("Loudness normalizer sessions")
          ma_node_detach_output_bus(&rom.node, 0);
       }
 
+      SUBCASE("the target can be changed during a game: the gains follow at once, without a step in the sound")
+      {
+         const std::filesystem::path file = MeasureFile("target.loudness.ini"s);
+         normalizer.BeginSession(file, -28.f);
+         play(60.f, 1.f, 1.f);
+         normalizer.EndSession();
+         normalizer.BeginSession(file, -28.f);
+         CHECK(normalizer.GetTarget() == -28.f);
+         vector<float> mix = play(1.f, 1.f, 0.f);
+         const float before = lane(normalizer.GetReport(), "PinMAME"s).gain;
+         CHECK(before == doctest::Approx(FromDecibels(12.f)).epsilon(0.01));
+         CHECK(mix[mix.size() - 3] == doctest::Approx(romFrames[mix.size() - 3] * before).epsilon(0.001));
+
+         // While the lane plays: from the gain it had to the new one in kGainRampMs, each frame a little closer
+         normalizer.SetTarget(-23.f);
+         CHECK(normalizer.GetTarget() == -23.f);
+         std::vector<LoudnessNormalizer::LaneReport> report = normalizer.GetReport();
+         const float after = lane(report, "PinMAME"s).gain;
+         CHECK(after == doctest::Approx(FromDecibels(17.f)).epsilon(0.01));
+         CHECK(after == doctest::Approx(before * FromDecibels(5.f)).epsilon(0.0001));
+         CHECK(lane(report, "Playfield"s).gain == doctest::Approx(FromDecibels(-3.f)).epsilon(0.01));
+         mix = play(1.f, 1.f, 0.f);
+         const size_t rampFrames = static_cast<size_t>(48000.f * LoudnessNormalizer::kGainRampMs / 1000.f);
+         float previous = before;
+         size_t checked = 0;
+         for (size_t frame = 0; frame < 2 * rampFrames; frame++)
+         {
+            if (fabsf(romFrames[frame * 2]) < FromDecibels(-46.f)) // Around the zeros of the sine, the ratio says nothing
+               continue;
+            const float gain = mix[frame * 2] / romFrames[frame * 2];
+            const float expected = frame + 1 >= rampFrames ? after : before + (after - before) * static_cast<float>(frame + 1) / static_cast<float>(rampFrames);
+            CHECK(gain == doctest::Approx(expected).epsilon(0.002));
+            CHECK(gain >= previous * 0.9999f);
+            previous = gain;
+            checked++;
+         }
+         CHECK(checked > rampFrames);
+         CHECK(mix[mix.size() - 3] == doctest::Approx(romFrames[mix.size() - 3] * after).epsilon(0.001));
+         // What is measured is what the source plays: neither the gain nor its change is in it
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).sessionLoudness == doctest::Approx(-40.f).epsilon(0.1 / 40.));
+
+         // While the lane is silent, there is nothing to smooth: its next sound has the new gain from its first sample
+         ma_node_detach_output_bus(&rom.node, 0);
+         play(0.5f, 1.f, 0.f);
+         normalizer.SetTarget(-28.f);
+         REQUIRE(ma_node_attach_output_bus(&rom.node, 0, romBus, 0) == MA_SUCCESS);
+         mix = play(0.1f, 1.f, 0.f);
+         CHECK(romFrames[2] != 0.f);
+         CHECK(mix[2] == doctest::Approx(romFrames[2] * before).epsilon(0.001));
+         CHECK(mix[26] == doctest::Approx(romFrames[26] * before).epsilon(0.001));
+         normalizer.EndSession();
+
+         // The target is not stored with the measurements: it is the one given to the next session
+         normalizer.BeginSession(file, -30.f);
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).gain == doctest::Approx(FromDecibels(10.f)).epsilon(0.01));
+         normalizer.EndSession();
+      }
+
+      SUBCASE("a session can end and begin during a game: the lanes go back to their own level, and to the target")
+      {
+         const std::filesystem::path file = MeasureFile("switch.loudness.ini"s);
+         normalizer.BeginSession(file, -28.f);
+         play(60.f, 1.f, 1.f);
+         normalizer.EndSession();
+
+         normalizer.BeginSession(file, -28.f);
+         vector<float> mix = play(1.f, 1.f, 0.f);
+         CHECK(mix[mix.size() - 3] == doctest::Approx(romFrames[mix.size() - 3] * FromDecibels(12.f)).epsilon(0.01));
+         normalizer.EndSession(); // Switched off
+         mix = play(1.f, 1.f, 0.f);
+         CHECK(fabsf(mix[0]) <= fabsf(romFrames[0]) * FromDecibels(12.f)); // No step up
+         CHECK(mix[4824] == romFrames[4824]);
+         CHECK(mix[mix.size() - 3] == romFrames[mix.size() - 3]);
+         normalizer.BeginSession(file, -28.f); // And on again
+         mix = play(1.f, 1.f, 0.f);
+         CHECK(mix[4824] == doctest::Approx(romFrames[4824] * FromDecibels(12.f)).epsilon(0.01));
+         // What was played while it was off was not measured
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).totalSeconds == doctest::Approx(61.4f).epsilon(0.01));
+         normalizer.EndSession();
+      }
+
+      SUBCASE("the measurements of a table can be forgotten: it is measured again from there")
+      {
+         const std::filesystem::path file = MeasureFile("reset.loudness.ini"s);
+         normalizer.ResetMeasurements(); // Without session: nothing to forget
+         normalizer.BeginSession(file, -28.f);
+         play(60.f, 1.f, 1.f);
+         normalizer.EndSession();
+         REQUIRE(std::filesystem::exists(file));
+
+         normalizer.BeginSession(file, -28.f);
+         vector<float> mix = play(1.f, 1.f, 0.f);
+         CHECK(mix[mix.size() - 3] == doctest::Approx(romFrames[mix.size() - 3] * FromDecibels(12.f)).epsilon(0.01));
+         normalizer.ResetMeasurements();
+         CHECK(!std::filesystem::exists(file));
+         CHECK(normalizer.GetReport().empty());
+         CHECK(normalizer.IsActive());
+         // The lanes are back to their own level...
+         mix = play(1.f, 1.f, 0.f);
+         CHECK(mix[4824] == romFrames[4824]);
+         // ...and measured as those of a table never played: no gain before the next start
+         play(40.f, 1.f, 0.f);
+         const LoudnessNormalizer::LaneReport measured = lane(normalizer.GetReport(), "PinMAME"s);
+         CHECK(measured.totalSeconds == doctest::Approx(40.7f).epsilon(0.02));
+         CHECK(measured.sessionSeconds == measured.totalSeconds);
+         CHECK(measured.gain == 1.f);
+         CHECK(normalizer.GetReport().size() == 1); // The other lane did not play since
+         normalizer.EndSession();
+         CHECK(std::filesystem::exists(file));
+         normalizer.BeginSession(file, -28.f);
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).gain == doctest::Approx(FromDecibels(12.f)).epsilon(0.01));
+         normalizer.EndSession();
+      }
+
       SUBCASE("the gain stops where the peak of the lane would pass -1 dBFS")
       {
          const std::filesystem::path file = MeasureFile("peak.loudness.ini"s);
@@ -585,6 +699,86 @@ TEST_CASE("Output limiter")
    }
 }
 
+TEST_CASE("Output limiter switched while playing")
+{
+   // A device asking for 256 frames at a time, playing a 60 Hz tone at -12 dBFS
+   constexpr unsigned int sampleRate = 48000, block = 256;
+   const float amplitude = FromDecibels(-12.f);
+   vector<float> frames;
+   AppendSine(frames, sampleRate, 2, 0.4f, -12.f, 60.);
+   const unsigned int lookAhead = static_cast<unsigned int>(sampleRate * OutputLimiter::kLookAheadMs / 1000.f);
+   const unsigned int fade = static_cast<unsigned int>(sampleRate * OutputStage::kFadeMs / 1000.f);
+   OutputStage stage;
+   stage.Init(sampleRate, 2);
+
+   vector<float> out = frames;
+   const unsigned int total = static_cast<unsigned int>(frames.size() / 2);
+   const unsigned int onAt = 20 * block, offAt = 40 * block; // Frames
+   for (unsigned int pos = 0; pos < total; pos += block)
+   {
+      if (pos == onAt)
+         stage.SetLimiting(true);
+      if (pos == offAt)
+         stage.SetLimiting(false);
+      stage.Process(&out[static_cast<size_t>(pos) * 2], min(block, total - pos));
+   }
+
+   SUBCASE("before, between and after: the direct mix, the mix 2 ms later, the direct mix")
+   {
+      for (unsigned int frame = 0; frame < onAt; frame++)
+         REQUIRE(out[frame * 2] == frames[frame * 2]);
+      for (unsigned int frame = onAt + lookAhead + fade + 1; frame < offAt; frame++)
+         REQUIRE(out[frame * 2 + 1] == frames[(frame - lookAhead) * 2 + 1]);
+      for (unsigned int frame = offAt + fade + 1; frame < total; frame++)
+         REQUIRE(out[frame * 2] == frames[frame * 2]);
+   }
+
+   SUBCASE("at both switches: neither a gap nor a step")
+   {
+      // From one frame to the next, the tone moves by at most this much. Moving from a mix to the same 2 ms apart adds a little
+      const float toneStep = amplitude * static_cast<float>(2. * M_PI * 60. / sampleRate);
+      float largestStep = 0.f;
+      for (unsigned int frame = 1; frame < total; frame++)
+         largestStep = max(largestStep, fabsf(out[frame * 2] - out[(frame - 1) * 2]));
+      CHECK(largestStep <= toneStep * 1.25f);
+      // During both fades, each sample is between the direct one and the one of 2 ms before: never a silence in place of the tone
+      size_t between = 0;
+      for (const unsigned int start : { onAt, offAt })
+         for (unsigned int frame = start; frame < start + lookAhead + fade + 1; frame++)
+         {
+            const float direct = frames[frame * 2], delayed = frames[(frame - lookAhead) * 2];
+            REQUIRE(out[frame * 2] >= min(direct, delayed) - 1e-6f);
+            REQUIRE(out[frame * 2] <= max(direct, delayed) + 1e-6f);
+            if (out[frame * 2] != direct && out[frame * 2] != delayed)
+               between++;
+         }
+      CHECK(between > fade); // And most of them are neither: the output is moving from one to the other
+   }
+
+   SUBCASE("nothing passes the ceiling from the first frame after the limiter is asked for")
+   {
+      vector<float> loud;
+      AppendSine(loud, sampleRate, 2, 0.2f, 6.f, 220.);
+      OutputStage other;
+      other.Init(sampleRate, 2);
+      other.Process(loud.data(), block); // Direct
+      float peak = 0.f;
+      for (unsigned int i = 0; i < block * 2; i++)
+         peak = max(peak, fabsf(loud[i]));
+      CHECK(peak > 1.5f);
+      other.SetLimiting(true);
+      peak = 0.f;
+      for (unsigned int pos = block; pos + block <= loud.size() / 2; pos += block)
+      {
+         other.Process(&loud[static_cast<size_t>(pos) * 2], block);
+         for (unsigned int i = pos * 2; i < (pos + block) * 2; i++)
+            peak = max(peak, fabsf(loud[i]));
+      }
+      CHECK(peak <= OutputLimiter::kCeiling * 1.0001f);
+      CHECK(peak >= OutputLimiter::kCeiling * 0.99f);
+   }
+}
+
 TEST_CASE("Audio player loudness session")
 {
    // Use the SDL dummy audio driver so the tests do not depend on audio hardware
@@ -624,8 +818,25 @@ TEST_CASE("Audio player loudness session")
    CHECK(player.GetOutputInfo(SoundOutTypes::SNDOUT_BACKGLASS).frames > 0);
    CHECK(player.GetOutputInfo(SoundOutTypes::SNDOUT_BACKGLASS).overFullScaleSamples == 0);
 
+   // During the session: another target, and the measurements forgotten
+   player.SetLoudnessTarget(-23.f);
+   CHECK(player.GetLoudnessNormalizer()->GetTarget() == -23.f);
+   player.ResetLoudnessMeasurements(file);
+   CHECK(player.IsLoudnessActive());
+   CHECK(player.GetLoudnessNormalizer()->GetReport().empty());
+
+   stream = player.OpenAudioStream("rom", 48000, 2, true, "PinMAME"s);
+   REQUIRE(stream != nullptr);
+   player.EnqueueStream(stream, reinterpret_cast<uint8_t*>(frames.data()), static_cast<int>(frames.size() * sizeof(float)));
+   SDL_Delay(700);
+   player.CloseAudioStream(stream, false);
+
    player.EndLoudnessSession();
    CHECK(!player.IsLoudnessActive());
    CHECK(!player.GetOutputInfo(SoundOutTypes::SNDOUT_BACKGLASS).limiting);
    CHECK(std::filesystem::exists(file));
+
+   // Without session: the file of the table is all there is to forget
+   player.ResetLoudnessMeasurements(file);
+   CHECK(!std::filesystem::exists(file));
 }

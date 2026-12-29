@@ -516,6 +516,23 @@ void AudioPlayer::EndLoudnessSession()
    }
 }
 
+void AudioPlayer::SetLoudnessTarget(const float targetLUFS)
+{
+   if (m_loudnessNormalizer)
+      m_loudnessNormalizer->SetTarget(targetLUFS);
+}
+
+void AudioPlayer::ResetLoudnessMeasurements(const std::filesystem::path& measureFile)
+{
+   if (IsLoudnessActive())
+      m_loudnessNormalizer->ResetMeasurements();
+   if (!measureFile.empty())
+   {
+      std::error_code ec;
+      std::filesystem::remove(measureFile, ec);
+   }
+}
+
 bool AudioPlayer::IsLoudnessActive() const { return m_loudnessNormalizer && m_loudnessNormalizer->IsActive(); }
 
 void AudioPlayer::SetLoudnessMeasuring(const bool measuring)

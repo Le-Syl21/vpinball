@@ -4,8 +4,10 @@
 #include "AudioSettingsPage.h"
 
 #include "audio/AudioPlayer.h"
+#include "audio/LoudnessNormalizer.h"
 #include "parts/pintable.h"
 #include "parts/Sound.h"
+#include "ui/live/LiveUI.h"
 
 namespace VPX::InGameUI
 {
@@ -19,8 +21,8 @@ void AudioSettingsPage::Open(bool isBackwardAnimation)
 {
    InGameUIPage::Open(isBackwardAnimation);
    const Settings& settings = GetSettings();
-   m_pendingLoudness = settings.GetPlayer_Loudness();
-   m_pendingLoudnessTarget = settings.GetPlayer_LoudnessTarget();
+   m_loudness = settings.GetPlayer_Loudness();
+   m_loudnessTarget = settings.GetPlayer_LoudnessTarget();
 }
 
 void AudioSettingsPage::BuildPage()
@@ -30,12 +32,14 @@ void AudioSettingsPage::BuildPage()
    const auto recreateAudioPlayer = [this](const string& backglassDevice, const string& playfieldDevice, const VPX::SoundConfigTypes mode, const VPX::BackglassConfigTypes backglassMode,
                                        const string& hapticDevice, const VPX::SoundConfigTypes hapticMode, const bool spatialBackglass, const bool spatialPlayfield)
    {
+      m_player->m_audioPlayer->EndLoudnessSession(); // Keeps what was measured so far
       m_player->m_audioPlayer = std::make_unique<VPX::AudioPlayer>(backglassDevice, playfieldDevice, mode, backglassMode, hapticDevice, hapticMode);
       m_player->m_audioPlayer->SetTableDimensions(m_player->m_ptable->m_right - m_player->m_ptable->m_left, m_player->m_ptable->m_bottom - m_player->m_ptable->m_top);
       if (m_player->IsVR())
          m_player->m_audioPlayer->SetSpatialMode(spatialBackglass, spatialPlayfield);
       m_player->m_audioPlayer->SetMirrored(m_player->m_tblMirrorEnabled);
       m_player->UpdateVolume();
+      m_player->SetLoudness(m_loudness, m_loudnessTarget);
    };
 
    m_devices.clear();
@@ -100,26 +104,51 @@ void AudioSettingsPage::BuildPage()
 
    AddItem(std::make_unique<InGameUIItem>( //
       Settings::m_propPlayer_Loudness, //
-      [this]() { return m_pendingLoudness; }, //
+      [this]() { return m_loudness; }, //
       [this](bool v)
       {
-         m_pendingLoudness = v;
-         NotifyApplyOnNextStart();
+         m_loudness = v;
+         m_player->SetLoudness(m_loudness, m_loudnessTarget);
+         RequestRebuild(); // What was measured is only shown while it is used
       }));
 
    AddItem(std::make_unique<InGameUIItem>( //
       Settings::m_propPlayer_LoudnessTarget, 1.f, "%4.1f LUFS"s, //
-      [this]() { return m_pendingLoudnessTarget; }, //
+      [this]() { return m_loudnessTarget; }, //
       [this](float, float v)
       {
-         m_pendingLoudnessTarget = v;
-         NotifyApplyOnNextStart();
+         m_loudnessTarget = v;
+         m_player->SetLoudness(m_loudness, m_loudnessTarget);
+         RequestRebuild(); // The gains shown below follow
+      }));
+
+   // What was measured for this table so far, and the gain it gives to each of its audio sources
+   if (m_player->m_audioPlayer->IsLoudnessActive())
+   {
+      const std::vector<VPX::LoudnessNormalizer::LaneReport> report = m_player->m_audioPlayer->GetLoudnessNormalizer()->GetReport();
+      if (report.empty())
+         AddItem(std::make_unique<InGameUIItem>(InGameUIItem::LabelType::Info, "Nothing was measured for this table yet: its audio sources are measured while it is played."s));
+      for (const auto& lane : report)
+      {
+         const string duration = lane.totalSeconds < 120.f ? std::format("{:.0f} s", lane.totalSeconds) : std::format("{:.0f} min", lane.totalSeconds / 60.f);
+         AddItem(std::make_unique<InGameUIItem>(InGameUIItem::LabelType::Info,
+            lane.totalSeconds < VPX::LoudnessNormalizer::kMinGatedSeconds
+               ? std::format("{}: {:.1f} LUFS over {}, no gain before {:.0f} s were measured", lane.id, lane.totalLoudness, duration, VPX::LoudnessNormalizer::kMinGatedSeconds)
+               : std::format("{}: {:.1f} LUFS over {}, gain {:+.1f} dB", lane.id, lane.totalLoudness, duration, 20.f * log10f(lane.gain))));
+      }
+   }
+
+   AddItem(std::make_unique<InGameUIItem>("Reset Loudness Measurements"s, "Forget what was measured for this table: its audio sources play at their own level until they are measured again"s,
+      [this]()
+      {
+         m_player->ResetLoudnessMeasurements();
+         m_resetNotifId = m_player->m_liveUI->PushNotification("The loudness measurements of this table were reset."s, 3000, m_resetNotifId);
+         RequestRebuild();
       }));
 
    AddItem(std::make_unique<InGameUIItem>(InGameUIItem::LabelType::Header, "Audio Source Levels"s));
 
-   if (m_player->m_audioPlayer->IsLoudnessActive())
-      AddItem(std::make_unique<InGameUIItem>(InGameUIItem::LabelType::Info, "'Loudness' sets the level of the audio sources: the gains below are not used."s));
+   AddItem(std::make_unique<InGameUIItem>(InGameUIItem::LabelType::Info, "While 'Loudness' is on, it sets the level of the audio sources: the gains below are not used."s));
 
    unsigned int getAudioSrcMsgId = m_player->m_pluginManager.GetMsgAPI().GetMsgID(CTLPI_NAMESPACE, CTLPI_AUDIO_GET_SRC_MSG);
    const vector<AudioSrcId> audioSrcs
