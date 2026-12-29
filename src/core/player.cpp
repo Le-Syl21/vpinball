@@ -2398,9 +2398,16 @@ void Player::SetLoudness(const bool enable, const float targetLUFS)
       m_lastBallMoveTimeMs = 0;
       m_audioPlayer->SetLoudnessMeasuring(false); // Until a ball moves, see FinishFrame
    }
+   if (m_audioLaneMixer)
+      m_audioLaneMixer->NotifyLevelingChanged();
 }
 
-void Player::ResetLoudnessMeasurements() { m_audioPlayer->ResetLoudnessMeasurements(GetLoudnessFile()); }
+void Player::ResetLoudnessMeasurements()
+{
+   m_audioPlayer->ResetLoudnessMeasurements(GetLoudnessFile());
+   if (m_audioLaneMixer)
+      m_audioLaneMixer->NotifyLevelingChanged();
+}
 
 void Player::PauseMusic()
 {

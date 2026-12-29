@@ -69,6 +69,9 @@ public:
 
    // Linear gain bringing a lane to the target
    static float ComputeGain(float loudness, float gatedSeconds, float peak, float targetLUFS);
+   // Whether the running session has a gain for a lane: enough of it was measured in the previous sessions.
+   // Without one the lane plays at its own level during this session
+   bool HasGain(const string& laneId) const;
 
    struct LaneReport
    {

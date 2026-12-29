@@ -153,6 +153,15 @@ void* LoudnessNormalizer::GetLaneBus(ma_engine* engine, const string& laneId, co
    return &m_lanes.back()->bus.node;
 }
 
+bool LoudnessNormalizer::HasGain(const string& laneId) const
+{
+   std::lock_guard lock(m_mutex);
+   if (!IsActive())
+      return false;
+   const auto it = m_stored.find(laneId);
+   return it != m_stored.end() && it->second.histogram.GetGatedSeconds() >= kMinGatedSeconds && it->second.histogram.GetIntegratedLoudness() > LoudnessHistogram::kSilence;
+}
+
 float LoudnessNormalizer::GetStoredGain(const string& laneId) const
 {
    const auto it = m_stored.find(laneId);

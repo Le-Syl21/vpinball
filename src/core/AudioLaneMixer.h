@@ -55,10 +55,17 @@ public:
    // Drops all lanes, closing their streams (table session end)
    void ClearLanes();
 
+   // Tells the audio sources that the loudness leveling started, stopped, or forgot its gains (see CTLPI_AUDIO_ON_LEVELING_CHG_MSG).
+   // To be called from the plugin API thread
+   void NotifyLevelingChanged();
+
 private:
    static void OnAudioUpdated(const unsigned int msgId, void* userData, void* msgData);
    static void OnAudioSrcChanged(const unsigned int msgId, void* userData, void* msgData);
    static void OnGetAudioOutput(const unsigned int msgId, void* userData, void* msgData);
+   static void OnGetAudioLeveling(const unsigned int msgId, void* userData, void* msgData);
+   // Identifies the lane of an audio source for the loudness measurements: its endpoint, and its resource if it is not the first one
+   string GetLoudnessLane(const CtlResId& sourceId, const string& endpointId) const;
 
    MsgPI::MsgPluginManager& m_pluginManager;
    VPXPluginAPIImpl& m_pluginAPI;
@@ -68,6 +75,8 @@ private:
    unsigned int m_onAudioSrcChangedMsgId;
    unsigned int m_getAudioSrcMsgId;
    unsigned int m_getAudioOutputMsgId;
+   unsigned int m_getAudioLevelingMsgId;
+   unsigned int m_onAudioLevelingChangedMsgId;
 
    mutable std::mutex m_audioSourceMutex;
    struct AudioLane
@@ -75,7 +84,8 @@ private:
       AudioSrcId source = {};
       bool overriden = false;
       float mixerVolume = 1.f;
-      string endpointId; // Identifies the lane in the settings and for the loudness measurements
+      string endpointId; // Identifies the lane in the settings
+      string loudnessLane; // Identifies the lane for the loudness measurements
       ankerl::unordered_dense::map<uint64_t, std::shared_ptr<VPX::AudioStreamPlayer>> streams;
    };
    ankerl::unordered_dense::map<uint64_t, AudioLane> m_audioLanes;

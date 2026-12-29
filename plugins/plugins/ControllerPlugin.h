@@ -364,6 +364,17 @@ typedef struct GetSegSrcMsg
 // A stream produced at the returned sample rate is not resampled by the host. If no host answers, the response stays 0
 #define CTLPI_AUDIO_GET_OUTPUT_MSG "GetAudioOutput:1"
 
+// A host may level its audio sources: bring each of them to the same loudness, with a gain of its own (loudness
+// normalization). A source that has a better signal at a higher level of its own (e.g. a sound board whose volume is
+// applied before its 16 bit output) may then play at that level, as long as it is leveled.
+
+// Broadcasted when the host starts or stops leveling its audio sources, or forgets the gains it had for them, there is no message data
+#define CTLPI_AUDIO_ON_LEVELING_CHG_MSG "OnAudioLevelingChanged:1"
+
+// Request whether the host levels an audio source, message data is a pointer to a GetAudioLevelingMsg structure.
+// To be sent from the plugin API thread. If no host answers, the response stays 0
+#define CTLPI_AUDIO_GET_LEVELING_MSG "GetAudioLeveling:1"
+
 #define CTLPI_AUDIO_TARGET_BACKGLASS         0
 
 #define CTLPI_AUDIO_FORMAT_CHANNEL_MONO      0
@@ -397,6 +408,15 @@ typedef struct GetAudioOutputMsg
    // Response
    unsigned int sampleRate;      // Sample rate of the output, 0 if unknown
 } GetAudioOutputMsg;
+
+typedef struct GetAudioLevelingMsg
+{
+   // Request
+   CtlResId sourceId;            // Unique Id of the audio source (it does not need to be exposed yet)
+   // Response
+   unsigned int leveling;        // 1 if the host is leveling its audio sources, 0 otherwise
+   unsigned int hasGain;         // 1 if the host has a gain for this source, 0 while it does not know its loudness yet: the source then plays at its own level
+} GetAudioLevelingMsg;
 
 // This message can be sent for 3 use cases:
 // - New audio stream: all fields must be defined/not null

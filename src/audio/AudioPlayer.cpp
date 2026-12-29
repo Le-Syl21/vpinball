@@ -535,6 +535,8 @@ void AudioPlayer::ResetLoudnessMeasurements(const std::filesystem::path& measure
 
 bool AudioPlayer::IsLoudnessActive() const { return m_loudnessNormalizer && m_loudnessNormalizer->IsActive(); }
 
+bool AudioPlayer::HasLoudnessGain(const string& lane) const { return m_loudnessNormalizer && m_loudnessNormalizer->HasGain(lane); }
+
 void AudioPlayer::SetLoudnessMeasuring(const bool measuring)
 {
    if (m_loudnessNormalizer)

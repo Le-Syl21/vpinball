@@ -236,7 +236,7 @@ LPI_IMPLEMENT_CPP // Implement shared log support
 
 MSGPI_FOLDER_VAL_SETTING(pinMAMEPathProp, "PinMAMEPath", "PinMAME Folder", "Folder that contains PinMAME subfolders (roms, nvram, ...)", true, "", 1024);
 MSGPI_BOOL_VAL_SETTING(cheatProp, "Cheat", "Cheat Mode", "Enable the PinMAME cheat option (applied when a game starts)", true, false);
-MSGPI_BOOL_VAL_SETTING(factoryVolumeMaxProp, "FactoryVolumeMax", "Factory Volume Max", "For Loudness: DCS, Pinball 2000 and Whitestar sound boards play at their loudest volume instead of the game's, which uses more of their 16 bits. Without Loudness these games are 11 to 33 dB louder. Applied when a game starts; then reset the loudness measurements of the tables already played", true, false);
+MSGPI_BOOL_VAL_SETTING(factoryVolumeMaxProp, "FactoryVolumeMax", "Factory Volume Max", "While Loudness levels the sound, DCS, Pinball 2000 and Whitestar sound boards play at their loudest volume instead of the game's, which uses more of their 16 bits. Applied when a game starts. Loudness measures a table again for it: during its first game the ROM plays 11 to 33 dB louder", true, false);
 
 void PINMAMECALLBACK OnLogMessage(PINMAME_LOG_LEVEL logLevel, const char* format, va_list args, void* const pUserData)
 {
@@ -320,10 +320,47 @@ static std::array<std::filesystem::path, PINMAME_FILE_TYPE_HIGHSCORE + 1> GetVPi
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 // Overall game messages
 
+// Factory Volume Max: the sound board plays at its loudest volume while the host levels the audio sources (Loudness),
+// and at the game's own volume whenever it does not
+static unsigned int getAudioLevelingMsgId = 0;
+static unsigned int onAudioLevelingChgMsgId = 0;
+
+static void UpdateFactoryVolumeMax()
+{
+   GetAudioLevelingMsg leveling {};
+   leveling.sourceId.endpointId = endpointId;
+   leveling.sourceId.resId = 1; // libpinmame's audio source when its sound board plays at its loudest volume
+   msgApi->BroadcastMsg(endpointId, getAudioLevelingMsgId, &leveling);
+   const int paused = leveling.leveling ? 0 : 1;
+   PinmamePauseFactoryVolumeMax(paused);
+   static int loggedPaused = -1;
+   if (factoryVolumeMaxProp_Val && paused != loggedPaused)
+   {
+      LOGI(paused ? "Factory Volume Max is paused: Loudness is not leveling the sound"s : "Factory Volume Max may act: Loudness is leveling the sound"s);
+      loggedPaused = paused;
+   }
+   if (leveling.hasGain || controller == nullptr || !controller->GetRunning() || !PinmameIsFactoryVolumeMaxActive())
+      return;
+   // The host has no gain for this game yet: it measures it during this session, and the user hears it as it is
+   VPXPluginAPI* vpxApi = nullptr;
+   msgApi->BroadcastMsg(endpointId, getVpxApiMsgId, &vpxApi);
+   if (vpxApi == nullptr)
+      return;
+   static unsigned int notifId = 0;
+   const char* const msg = "Factory Volume Max: Loudness has not measured this game yet. Until the next game, its ROM plays at the sound board's loudest volume, much louder than usual.";
+   notifId = notifId ? vpxApi->UpdateNotification(notifId, msg, 15000) : vpxApi->PushNotification(msg, 15000);
+   LOGI(string(msg));
+}
+
+static void MSGPIAPI OnAudioLevelingChanged(unsigned int msgId, void* context, void* msgData)
+{
+   UpdateFactoryVolumeMax();
+}
+
 static void OnControllerGameStart(Controller*)
 {
    assert(controller->GetRunning());
-
+   UpdateFactoryVolumeMax();
 }
 
 static void OnControllerGameEnd(Controller*)
@@ -552,6 +589,7 @@ MSGPI_EXPORT void MSGPIAPI PinMAMEPluginLoad(const uint32_t sessionId, const Msg
       pController->SetCheat(cheatProp_Val);
       pController->SetFactoryVolumeMax(factoryVolumeMaxProp_Val);
       controller = pController;
+      UpdateFactoryVolumeMax(); // Before the game starts: whether the board may play at its loudest volume
 
       return static_cast<void*>(pController);
    };
@@ -563,6 +601,10 @@ MSGPI_EXPORT void MSGPIAPI PinMAMEPluginLoad(const uint32_t sessionId, const Msg
    runStopMsgId = msgApi->GetMsgID(CTLPI_NAMESPACE, CTLPI_RUN_STOP);
    msgApi->SubscribeMsg(endpointId, runCmdMsgId, OnControllerRunCmd, nullptr);
    msgApi->SubscribeMsg(endpointId, runStopMsgId, OnControllerRunStop, nullptr);
+
+   getAudioLevelingMsgId = msgApi->GetMsgID(CTLPI_NAMESPACE, CTLPI_AUDIO_GET_LEVELING_MSG);
+   onAudioLevelingChgMsgId = msgApi->GetMsgID(CTLPI_NAMESPACE, CTLPI_AUDIO_ON_LEVELING_CHG_MSG);
+   msgApi->SubscribeMsg(endpointId, onAudioLevelingChgMsgId, OnAudioLevelingChanged, nullptr);
 
    PinmameSetMsgAPI(const_cast<MsgPluginAPI*>(msgApi), endpointId);
 }
@@ -600,6 +642,9 @@ MSGPI_EXPORT void MSGPIAPI PinMAMEPluginUnload()
    msgApi->UnsubscribeMsg(runStopMsgId, OnControllerRunStop, nullptr);
    msgApi->ReleaseMsgID(runCmdMsgId);
    msgApi->ReleaseMsgID(runStopMsgId);
+   msgApi->UnsubscribeMsg(onAudioLevelingChgMsgId, OnAudioLevelingChanged, nullptr);
+   msgApi->ReleaseMsgID(onAudioLevelingChgMsgId);
+   msgApi->ReleaseMsgID(getAudioLevelingMsgId);
    msgApi->ReleaseMsgID(getVpxApiMsgId);
    msgApi->ReleaseMsgID(getScriptApiMsgId);
    PinmameSetMsgAPI(nullptr, 0);
