@@ -227,6 +227,19 @@ static int GetSampleRate()
    return (output.sampleRate >= 8000 && output.sampleRate <= 96000) ? static_cast<int>(output.sampleRate) : 48000;
 }
 
+// Whether the host levels the audio sources (VPX's Loudness). PinMAME's factory_volume_max option goes with it: sound
+// boards whose volume is applied before their 16 bit output play at their loudest volume and PinMAME scales the result
+// back to the game's volume, so the level is the same and the host's gain turns up less of the board's rounding noise.
+// Without leveling the game is played as it always was
+static bool IsHostLevelingAudio()
+{
+   GetAudioLevelingMsg leveling {};
+   const unsigned int getAudioLevelingMsgId = msgApi->GetMsgID(CTLPI_NAMESPACE, CTLPI_AUDIO_GET_LEVELING_MSG);
+   msgApi->BroadcastMsg(endpointId, getAudioLevelingMsgId, &leveling);
+   msgApi->ReleaseMsgID(getAudioLevelingMsgId);
+   return leveling.leveling != 0;
+}
+
 static Controller* controller = nullptr;
 static Controller* runCmdController = nullptr; // Controller created by a run command, owned by the plugin until stopped
 
@@ -322,6 +335,8 @@ static std::array<std::filesystem::path, PINMAME_FILE_TYPE_HIGHSCORE + 1> GetVPi
 static void OnControllerGameStart(Controller*)
 {
    assert(controller->GetRunning());
+   if (controller->GetFactoryVolumeMax())
+      LOGI("The host levels the sound: DCS and Pinball 2000 sound boards play at their loudest volume, brought back to the game's volume by PinMAME"s);
 
 }
 
@@ -548,6 +563,7 @@ MSGPI_EXPORT void MSGPIAPI PinMAMEPluginLoad(const uint32_t sessionId, const Msg
       pController->SetOnGameStartHandler(OnControllerGameStart);
       pController->SetOnGameEndHandler(OnControllerGameEnd);
       pController->SetCheat(cheatProp_Val);
+      pController->SetFactoryVolumeMax(IsHostLevelingAudio()); // Applied when the game starts
       controller = pController;
 
       return static_cast<void*>(pController);
