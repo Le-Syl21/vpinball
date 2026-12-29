@@ -124,7 +124,8 @@ Table Name (Manufacturer Year)/              <= We created a dedicated folder to
 ├── Table Name.UltraDMD/                     <= Folder with FlexDMD or UltraDMD content (name is directly defined in the table script)
 │   └── ...
 ├── user/                                    <= VPX stores values saved from script in this folder
-│   └── VPReg.ini                            <= a legacy VPReg.stg is still read if present
+│   ├── VPReg.ini                            <= a legacy VPReg.stg is still read if present
+│   └── Table Name.loudness.ini              <= Loudness measured while the table was played, when 'Loudness' is enabled
 └── vni/                                     <= VNI plugin will look here for colorization files
     └── xxx/
         ├── xxx.pal
