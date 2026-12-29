@@ -25,6 +25,8 @@ AudioLaneMixer::AudioLaneMixer(MsgPI::MsgPluginManager& pluginManager, VPXPlugin
    OnAudioSrcChanged(m_onAudioSrcChangedMsgId, this, nullptr);
    m_getAudioOutputMsgId = msgApi->GetMsgID(CTLPI_NAMESPACE, CTLPI_AUDIO_GET_OUTPUT_MSG);
    msgApi->SubscribeMsg(endpointId, m_getAudioOutputMsgId, OnGetAudioOutput, this);
+   m_getAudioLevelingMsgId = msgApi->GetMsgID(CTLPI_NAMESPACE, CTLPI_AUDIO_GET_LEVELING_MSG);
+   msgApi->SubscribeMsg(endpointId, m_getAudioLevelingMsgId, OnGetAudioLeveling, this);
 }
 
 AudioLaneMixer::~AudioLaneMixer()
@@ -37,6 +39,8 @@ AudioLaneMixer::~AudioLaneMixer()
    msgApi->ReleaseMsgID(m_getAudioSrcMsgId);
    msgApi->UnsubscribeMsg(m_getAudioOutputMsgId, OnGetAudioOutput, this);
    msgApi->ReleaseMsgID(m_getAudioOutputMsgId);
+   msgApi->UnsubscribeMsg(m_getAudioLevelingMsgId, OnGetAudioLeveling, this);
+   msgApi->ReleaseMsgID(m_getAudioLevelingMsgId);
 }
 
 void AudioLaneMixer::ClearLanes()
@@ -101,6 +105,12 @@ void AudioLaneMixer::OnGetAudioOutput(const unsigned int msgId, void* userData, 
    GetAudioOutputMsg& msg = *static_cast<GetAudioOutputMsg*>(msgData);
    if (msg.target == CTLPI_AUDIO_TARGET_BACKGLASS) // All plugin audio streams are played on the backglass output (see OnAudioUpdated)
       msg.sampleRate = me->m_audioPlayer.GetStreamOutputSampleRate();
+}
+
+void AudioLaneMixer::OnGetAudioLeveling(const unsigned int msgId, void* userData, void* msgData)
+{
+   const AudioLaneMixer* const me = static_cast<AudioLaneMixer*>(userData);
+   static_cast<GetAudioLevelingMsg*>(msgData)->leveling = me->m_audioPlayer.IsLoudnessActive() ? 1 : 0;
 }
 
 void AudioLaneMixer::OnAudioUpdated(const unsigned int msgId, void* userData, void* msgData)
