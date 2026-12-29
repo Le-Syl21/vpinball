@@ -402,6 +402,10 @@ public:
    void PauseMusic();
    void UnpauseMusic();
    void UpdateVolume();
+   // Loudness: the audio sources of the table are brought to the same level (see VPX::LoudnessNormalizer).
+   // Applied at once, also during a game: the gains come from what the previous sessions measured
+   void SetLoudness(bool enable, float targetLUFS);
+   void ResetLoudnessMeasurements(); // Forgets what was measured for the table
 
    float m_backglassVolume;
    float m_playfieldVolume;
@@ -419,6 +423,9 @@ public:
 private:
    int m_pauseMusicRefCount = 0;
    std::unique_ptr<AudioLaneMixer> m_audioLaneMixer;
+   uint32_t m_lastBallMoveTimeMs = 0; // Physics time a ball was last seen moving (0: not yet), for the loudness measurements
+   uint32_t m_lastLoudnessUpdateMs = 0; // Physics time of the last AudioPlayer::UpdateLoudness
+   std::filesystem::path GetLoudnessFile() const;
 #pragma endregion
 
 public:

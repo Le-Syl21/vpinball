@@ -2208,6 +2208,23 @@ void Player::FinishFrame()
    if ((m_pauseTimeTarget > 0) && (m_pauseTimeTarget <= m_time_msec))
       SetPlayState(false);
 
+   // Loudness measures what the table plays during a game, not in attract mode: while a ball has been moving lately
+   if (m_audioPlayer->IsLoudnessActive())
+   {
+      static constexpr float minBallSpeed = 1.f; // VP units per 10 ms, about 5 cm/s: a ball at rest in a trough or a lock still jitters
+      static constexpr uint32_t holdMs = 15000; // A ball held by a scoop or a lock during a game
+      for (const Ball *const ball : m_vball)
+         if (ball->GetVelocity().LengthSquared() > minBallSpeed * minBallSpeed)
+            m_lastBallMoveTimeMs = m_time_msec;
+      m_audioPlayer->SetLoudnessMeasuring(m_lastBallMoveTimeMs != 0 && (m_time_msec - m_lastBallMoveTimeMs) < holdMs);
+      // A source that has no gain yet (the first game of a table) learns it while it is played
+      if (m_time_msec < m_lastLoudnessUpdateMs || m_time_msec - m_lastLoudnessUpdateMs >= 1000)
+      {
+         m_lastLoudnessUpdateMs = m_time_msec;
+         m_audioPlayer->UpdateLoudness();
+      }
+   }
+
    // Remove ball from table (but they may outlive as they may be in use for rendering) for balls that may have been destroyed from scripts
    for (Ball *const pBall : m_vballDelete)
    {
@@ -2342,6 +2359,32 @@ float Player::GetAudioLaneMixerVolume(uint64_t laneId) const { return m_audioLan
 void Player::SetAudioLaneMixerVolume(uint64_t laneId, float volume) { m_audioLaneMixer->SetAudioLaneMixerVolume(laneId, volume); }
 
 void Player::UpdateVolume() { m_audioPlayer->SetMainVolume(m_backglassVolume, m_playfieldVolume, m_hapticVolume); }
+
+std::filesystem::path Player::GetLoudnessFile() const
+{
+   // The measurements are kept with the user files of the table
+   const std::filesystem::path userPath = g_app->m_fileLocator.GetTablePath(m_ptable, FileLocator::TableSubFolder::User, true);
+   return userPath.empty() ? userPath : userPath / (m_ptable->m_filename.stem().string() + ".loudness.ini");
+}
+
+void Player::SetLoudness(const bool enable, const float targetLUFS)
+{
+   // Only for sessions that are played
+   const bool played = !IsEditorMode() && (m_playMode != PlayMode::CaptureAttract) && (m_playMode != PlayMode::Frontend);
+   const std::filesystem::path file = (enable && played) ? GetLoudnessFile() : std::filesystem::path();
+   if (file.empty())
+      m_audioPlayer->EndLoudnessSession();
+   else if (m_audioPlayer->IsLoudnessActive())
+      m_audioPlayer->SetLoudnessTarget(targetLUFS);
+   else
+   {
+      m_audioPlayer->BeginLoudnessSession(file, targetLUFS);
+      m_lastBallMoveTimeMs = 0;
+      m_audioPlayer->SetLoudnessMeasuring(false); // Until a ball moves, see FinishFrame
+   }
+}
+
+void Player::ResetLoudnessMeasurements() { m_audioPlayer->ResetLoudnessMeasurements(GetLoudnessFile()); }
 
 void Player::PauseMusic()
 {

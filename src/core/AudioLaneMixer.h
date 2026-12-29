@@ -59,6 +59,7 @@ private:
    static void OnAudioUpdated(const unsigned int msgId, void* userData, void* msgData);
    static void OnAudioSrcChanged(const unsigned int msgId, void* userData, void* msgData);
    static void OnGetAudioOutput(const unsigned int msgId, void* userData, void* msgData);
+   static void OnGetAudioLeveling(const unsigned int msgId, void* userData, void* msgData);
 
    MsgPI::MsgPluginManager& m_pluginManager;
    VPXPluginAPIImpl& m_pluginAPI;
@@ -68,6 +69,7 @@ private:
    unsigned int m_onAudioSrcChangedMsgId;
    unsigned int m_getAudioSrcMsgId;
    unsigned int m_getAudioOutputMsgId;
+   unsigned int m_getAudioLevelingMsgId;
 
    mutable std::mutex m_audioSourceMutex;
    struct AudioLane
@@ -75,6 +77,7 @@ private:
       AudioSrcId source = {};
       bool overriden = false;
       float mixerVolume = 1.f;
+      string endpointId; // Identifies the lane in the settings and for the loudness measurements
       ankerl::unordered_dense::map<uint64_t, std::shared_ptr<VPX::AudioStreamPlayer>> streams;
    };
    ankerl::unordered_dense::map<uint64_t, AudioLane> m_audioLanes;

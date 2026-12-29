@@ -25,6 +25,8 @@ AudioLaneMixer::AudioLaneMixer(MsgPI::MsgPluginManager& pluginManager, VPXPlugin
    OnAudioSrcChanged(m_onAudioSrcChangedMsgId, this, nullptr);
    m_getAudioOutputMsgId = msgApi->GetMsgID(CTLPI_NAMESPACE, CTLPI_AUDIO_GET_OUTPUT_MSG);
    msgApi->SubscribeMsg(endpointId, m_getAudioOutputMsgId, OnGetAudioOutput, this);
+   m_getAudioLevelingMsgId = msgApi->GetMsgID(CTLPI_NAMESPACE, CTLPI_AUDIO_GET_LEVELING_MSG);
+   msgApi->SubscribeMsg(endpointId, m_getAudioLevelingMsgId, OnGetAudioLeveling, this);
 }
 
 AudioLaneMixer::~AudioLaneMixer()
@@ -37,6 +39,8 @@ AudioLaneMixer::~AudioLaneMixer()
    msgApi->ReleaseMsgID(m_getAudioSrcMsgId);
    msgApi->UnsubscribeMsg(m_getAudioOutputMsgId, OnGetAudioOutput, this);
    msgApi->ReleaseMsgID(m_getAudioOutputMsgId);
+   msgApi->UnsubscribeMsg(m_getAudioLevelingMsgId, OnGetAudioLeveling, this);
+   msgApi->ReleaseMsgID(m_getAudioLevelingMsgId);
 }
 
 void AudioLaneMixer::ClearLanes()
@@ -67,7 +71,7 @@ void AudioLaneMixer::OnAudioSrcChanged(const unsigned int msgId, void* userData,
          const auto propPropId = Settings::GetRegistry().Register(std::make_unique<VPX::Properties::FloatPropertyDef>(
             "Player"s, propId, std::format("{} Gain", endpointName), std::format("Volume gain applied to audio from '{}'.", endpointName), true, 0.f, 2.f, 0.f, 1.f));
          const float persistedVolume = g_settingsService.GetActiveSettings().GetFloat(propPropId);
-         me->m_audioLanes[audioSrc.id.id] = { audioSrc, false, persistedVolume };
+         me->m_audioLanes[audioSrc.id.id] = { audioSrc, false, persistedVolume, endpointId };
       }
    }
    for (auto it = me->m_audioLanes.begin(); it != me->m_audioLanes.end();)
@@ -103,6 +107,12 @@ void AudioLaneMixer::OnGetAudioOutput(const unsigned int msgId, void* userData, 
       msg.sampleRate = me->m_audioPlayer.GetStreamOutputSampleRate();
 }
 
+void AudioLaneMixer::OnGetAudioLeveling(const unsigned int msgId, void* userData, void* msgData)
+{
+   const AudioLaneMixer* const me = static_cast<AudioLaneMixer*>(userData);
+   static_cast<GetAudioLevelingMsg*>(msgData)->leveling = me->m_audioPlayer.IsLoudnessActive() ? 1 : 0;
+}
+
 void AudioLaneMixer::OnAudioUpdated(const unsigned int msgId, void* userData, void* msgData)
 {
    AudioLaneMixer* me = static_cast<AudioLaneMixer*>(userData);
@@ -113,6 +123,8 @@ void AudioLaneMixer::OnAudioUpdated(const unsigned int msgId, void* userData, vo
    if (laneIt == me->m_audioLanes.end() || laneIt->second.overriden)
       return;
    AudioLane& lane = laneIt->second;
+   // During a loudness session, the level of the lane is the one the normalizer gives it
+   const float mixerVolume = me->m_audioPlayer.IsLoudnessActive() ? 1.f : lane.mixerVolume;
 
    auto entry = lane.streams.find(msg.streamId.id);
    if (entry != lane.streams.end() && me->m_audioPlayer.IsOpened(entry->second))
@@ -120,7 +132,7 @@ void AudioLaneMixer::OnAudioUpdated(const unsigned int msgId, void* userData, vo
       VPX::AudioPlayer::AudioStreamID const stream = entry->second;
       if (msg.buffer != nullptr && msg.bufferSize != 0)
       {
-         me->m_audioPlayer.SetStreamVolume(stream, msg.volume * laneIt->second.mixerVolume);
+         me->m_audioPlayer.SetStreamVolume(stream, msg.volume * mixerVolume);
          me->m_audioPlayer.EnqueueStream(stream, msg.buffer, msg.bufferSize);
       }
       else
@@ -146,11 +158,11 @@ void AudioLaneMixer::OnAudioUpdated(const unsigned int msgId, void* userData, vo
       default: return;
       }
       const char* const srcName = laneIt->second.source.name ? laneIt->second.source.name : "Audio"; // The name is optional
-      const auto stream = me->m_audioPlayer.OpenAudioStream(std::format("{}.{:04X}", srcName, msg.streamId.resId), static_cast<int>(msg.sampleRate), nChannels, isFloat);
+      const auto stream = me->m_audioPlayer.OpenAudioStream(std::format("{}.{:04X}", srcName, msg.streamId.resId), static_cast<int>(msg.sampleRate), nChannels, isFloat, lane.endpointId);
       if (stream)
       {
          lane.streams[msg.streamId.id] = stream;
-         me->m_audioPlayer.SetStreamVolume(stream, msg.volume * laneIt->second.mixerVolume);
+         me->m_audioPlayer.SetStreamVolume(stream, msg.volume * mixerVolume);
          me->m_audioPlayer.EnqueueStream(stream, msg.buffer, msg.bufferSize);
       }
    }
