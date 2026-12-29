@@ -424,6 +424,7 @@ private:
    int m_pauseMusicRefCount = 0;
    std::unique_ptr<AudioLaneMixer> m_audioLaneMixer;
    uint32_t m_lastBallMoveTimeMs = 0; // Physics time a ball was last seen moving (0: not yet), for the loudness measurements
+   uint32_t m_lastLoudnessUpdateMs = 0; // Physics time of the last AudioPlayer::UpdateLoudness
    std::filesystem::path GetLoudnessFile() const;
 #pragma endregion
 

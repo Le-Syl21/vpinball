@@ -171,8 +171,8 @@ public:
    // Forgets what was measured for a table: the running session starts measuring again, and measureFile is deleted
    void ResetLoudnessMeasurements(const std::filesystem::path& measureFile);
    bool IsLoudnessActive() const;
-   bool HasLoudnessGain(const string& lane) const; // Whether the running session has a gain for this lane (else it only measures it)
    void SetLoudnessMeasuring(bool measuring); // Whether the table is being played: only then what it plays is measured
+   void UpdateLoudness(); // About once a second: the sources that have no gain yet learn theirs (LoudnessNormalizer::UpdateLearning)
    class LoudnessNormalizer* GetLoudnessNormalizer() const { return m_loudnessNormalizer.get(); }
    // Node of an engine the sounds of an output are attached to: the bus of its lane, or the endpoint (haptic output)
    void* GetMixOutput(SoundOutTypes out) const;

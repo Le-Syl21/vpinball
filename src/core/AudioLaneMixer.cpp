@@ -25,9 +25,6 @@ AudioLaneMixer::AudioLaneMixer(MsgPI::MsgPluginManager& pluginManager, VPXPlugin
    OnAudioSrcChanged(m_onAudioSrcChangedMsgId, this, nullptr);
    m_getAudioOutputMsgId = msgApi->GetMsgID(CTLPI_NAMESPACE, CTLPI_AUDIO_GET_OUTPUT_MSG);
    msgApi->SubscribeMsg(endpointId, m_getAudioOutputMsgId, OnGetAudioOutput, this);
-   m_getAudioLevelingMsgId = msgApi->GetMsgID(CTLPI_NAMESPACE, CTLPI_AUDIO_GET_LEVELING_MSG);
-   msgApi->SubscribeMsg(endpointId, m_getAudioLevelingMsgId, OnGetAudioLeveling, this);
-   m_onAudioLevelingChangedMsgId = msgApi->GetMsgID(CTLPI_NAMESPACE, CTLPI_AUDIO_ON_LEVELING_CHG_MSG);
 }
 
 AudioLaneMixer::~AudioLaneMixer()
@@ -40,9 +37,6 @@ AudioLaneMixer::~AudioLaneMixer()
    msgApi->ReleaseMsgID(m_getAudioSrcMsgId);
    msgApi->UnsubscribeMsg(m_getAudioOutputMsgId, OnGetAudioOutput, this);
    msgApi->ReleaseMsgID(m_getAudioOutputMsgId);
-   msgApi->UnsubscribeMsg(m_getAudioLevelingMsgId, OnGetAudioLeveling, this);
-   msgApi->ReleaseMsgID(m_getAudioLevelingMsgId);
-   msgApi->ReleaseMsgID(m_onAudioLevelingChangedMsgId);
 }
 
 void AudioLaneMixer::ClearLanes()
@@ -73,7 +67,7 @@ void AudioLaneMixer::OnAudioSrcChanged(const unsigned int msgId, void* userData,
          const auto propPropId = Settings::GetRegistry().Register(std::make_unique<VPX::Properties::FloatPropertyDef>(
             "Player"s, propId, std::format("{} Gain", endpointName), std::format("Volume gain applied to audio from '{}'.", endpointName), true, 0.f, 2.f, 0.f, 1.f));
          const float persistedVolume = g_settingsService.GetActiveSettings().GetFloat(propPropId);
-         me->m_audioLanes[audioSrc.id.id] = { audioSrc, false, persistedVolume, endpointId, me->GetLoudnessLane(audioSrc.id, endpointId) };
+         me->m_audioLanes[audioSrc.id.id] = { audioSrc, false, persistedVolume, endpointId };
       }
    }
    for (auto it = me->m_audioLanes.begin(); it != me->m_audioLanes.end();)
@@ -107,32 +101,6 @@ void AudioLaneMixer::OnGetAudioOutput(const unsigned int msgId, void* userData, 
    GetAudioOutputMsg& msg = *static_cast<GetAudioOutputMsg*>(msgData);
    if (msg.target == CTLPI_AUDIO_TARGET_BACKGLASS) // All plugin audio streams are played on the backglass output (see OnAudioUpdated)
       msg.sampleRate = me->m_audioPlayer.GetStreamOutputSampleRate();
-}
-
-string AudioLaneMixer::GetLoudnessLane(const CtlResId& sourceId, const string& endpointId) const
-{
-   // The sources of an endpoint are measured apart: they do not play at the same level (e.g. PinMAME with its sound
-   // board at the game's volume, or at its loudest one). The first one keeps the name of the endpoint
-   return sourceId.resId == 0 ? endpointId : std::format("{}.{}", endpointId, sourceId.resId);
-}
-
-void AudioLaneMixer::OnGetAudioLeveling(const unsigned int msgId, void* userData, void* msgData)
-{
-   const AudioLaneMixer* const me = static_cast<AudioLaneMixer*>(userData);
-   GetAudioLevelingMsg& msg = *static_cast<GetAudioLevelingMsg*>(msgData);
-   if (!me->m_audioPlayer.IsLoudnessActive())
-      return;
-   MsgEndpointInfo info {};
-   me->m_pluginManager.GetMsgAPI().GetEndpointInfo(msg.sourceId.endpointId, &info);
-   const string endpointId = info.id ? info.id : std::to_string(msg.sourceId.endpointId); // As in OnAudioSrcChanged
-   msg.leveling = 1;
-   msg.hasGain = me->m_audioPlayer.HasLoudnessGain(me->GetLoudnessLane(msg.sourceId, endpointId)) ? 1 : 0;
-}
-
-void AudioLaneMixer::NotifyLevelingChanged()
-{
-   m_pluginManager.AssertAPIThread();
-   m_pluginManager.GetMsgAPI().BroadcastMsg(m_pluginAPI.GetVPXEndPointId(), m_onAudioLevelingChangedMsgId, nullptr);
 }
 
 void AudioLaneMixer::OnAudioUpdated(const unsigned int msgId, void* userData, void* msgData)
@@ -180,7 +148,7 @@ void AudioLaneMixer::OnAudioUpdated(const unsigned int msgId, void* userData, vo
       default: return;
       }
       const char* const srcName = laneIt->second.source.name ? laneIt->second.source.name : "Audio"; // The name is optional
-      const auto stream = me->m_audioPlayer.OpenAudioStream(std::format("{}.{:04X}", srcName, msg.streamId.resId), static_cast<int>(msg.sampleRate), nChannels, isFloat, lane.loudnessLane);
+      const auto stream = me->m_audioPlayer.OpenAudioStream(std::format("{}.{:04X}", srcName, msg.streamId.resId), static_cast<int>(msg.sampleRate), nChannels, isFloat, lane.endpointId);
       if (stream)
       {
          lane.streams[msg.streamId.id] = stream;

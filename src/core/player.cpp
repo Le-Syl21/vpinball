@@ -2239,6 +2239,12 @@ void Player::FinishFrame()
          if (ball->GetVelocity().LengthSquared() > minBallSpeed * minBallSpeed)
             m_lastBallMoveTimeMs = m_time_msec;
       m_audioPlayer->SetLoudnessMeasuring(m_lastBallMoveTimeMs != 0 && (m_time_msec - m_lastBallMoveTimeMs) < holdMs);
+      // A source that has no gain yet (the first game of a table) learns it while it is played
+      if (m_time_msec < m_lastLoudnessUpdateMs || m_time_msec - m_lastLoudnessUpdateMs >= 1000)
+      {
+         m_lastLoudnessUpdateMs = m_time_msec;
+         m_audioPlayer->UpdateLoudness();
+      }
    }
 
    // Remove ball from table (but they may outlive as they may be in use for rendering) for balls that may have been destroyed from scripts
@@ -2398,16 +2404,9 @@ void Player::SetLoudness(const bool enable, const float targetLUFS)
       m_lastBallMoveTimeMs = 0;
       m_audioPlayer->SetLoudnessMeasuring(false); // Until a ball moves, see FinishFrame
    }
-   if (m_audioLaneMixer)
-      m_audioLaneMixer->NotifyLevelingChanged();
 }
 
-void Player::ResetLoudnessMeasurements()
-{
-   m_audioPlayer->ResetLoudnessMeasurements(GetLoudnessFile());
-   if (m_audioLaneMixer)
-      m_audioLaneMixer->NotifyLevelingChanged();
-}
+void Player::ResetLoudnessMeasurements() { m_audioPlayer->ResetLoudnessMeasurements(GetLoudnessFile()); }
 
 void Player::PauseMusic()
 {

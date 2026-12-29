@@ -134,6 +134,8 @@ void AudioSettingsPage::BuildPage()
          AddItem(std::make_unique<InGameUIItem>(InGameUIItem::LabelType::Info,
             lane.totalSeconds < VPX::LoudnessNormalizer::kMinGatedSeconds
                ? std::format("{}: {:.1f} LUFS over {}, no gain before {:.0f} s were measured", lane.id, lane.totalLoudness, duration, VPX::LoudnessNormalizer::kMinGatedSeconds)
+               : lane.learning
+               ? std::format("{}: {:.1f} LUFS over {}, learning: its gain is moving to {:+.1f} dB", lane.id, lane.totalLoudness, duration, 20.f * log10f(lane.gain))
                : std::format("{}: {:.1f} LUFS over {}, gain {:+.1f} dB", lane.id, lane.totalLoudness, duration, 20.f * log10f(lane.gain))));
       }
    }

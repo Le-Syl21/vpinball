@@ -309,7 +309,7 @@ TEST_CASE("Loudness normalizer sessions")
       {
          const std::filesystem::path file = MeasureFile("first.loudness.ini"s);
 
-         // First session of the table: measured, played untouched
+         // First session of the table: measured, and played untouched here, where nothing calls UpdateLearning
          normalizer.BeginSession(file, -28.f);
          CHECK(normalizer.IsActive());
          vector<float> mix = play(60.f, 1.f, 1.f);
@@ -467,7 +467,7 @@ TEST_CASE("Loudness normalizer sessions")
          // The lanes are back to their own level...
          mix = play(1.f, 1.f, 0.f);
          CHECK(mix[4824] == romFrames[4824]);
-         // ...and measured as those of a table never played: no gain before the next start
+         // ...and measured as those of a table never played: no gain before the next start (nothing calls UpdateLearning here)
          play(40.f, 1.f, 0.f);
          const LoudnessNormalizer::LaneReport measured = lane(normalizer.GetReport(), "PinMAME"s);
          CHECK(measured.totalSeconds == doctest::Approx(40.7f).epsilon(0.02));
@@ -516,6 +516,111 @@ TEST_CASE("Loudness normalizer sessions")
          normalizer.EndSession();
          normalizer.BeginSession(file, -28.f);
          CHECK(lane(normalizer.GetReport(), "PinMAME"s).gain == doctest::Approx(FromDecibels(12.f)).epsilon(0.01));
+         normalizer.EndSession();
+      }
+
+      SUBCASE("a lane without a gain learns it during the session, and moves there 1 dB a second")
+      {
+         const std::filesystem::path file = MeasureFile("learning.loudness.ini"s);
+         normalizer.BeginSession(file, -28.f);
+         // The host calls UpdateLearning every second. Returns the last second played
+         const auto playLearning = [&](const int seconds)
+         {
+            vector<float> mix;
+            for (int i = 0; i < seconds; i++)
+            {
+               mix = play(1.f, 1.f, 0.f);
+               normalizer.UpdateLearning();
+            }
+            return mix;
+         };
+         // The sine is at a crest every 48 frames from frame 12 on: frame, and the gain reached after it since the gain was `from`
+         const auto at = [&](const vector<float>& mix, const size_t frame) { return mix[frame * 2] / romFrames[frame * 2]; };
+         const auto reached = [](const float fromDb, const size_t frame) { return FromDecibels(fromDb + static_cast<float>(frame + 1) / 48000.f); };
+
+         // Not enough heard yet: the lane is played as it is
+         vector<float> mix = playLearning(static_cast<int>(LoudnessNormalizer::kMinGatedSeconds) - 5);
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).learning);
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).gain == 1.f);
+         CHECK(mix[4824] == romFrames[4824]);
+         // Enough of it: where it goes is the gain of what was measured, -40 LUFS for a target of -28
+         mix = playLearning(6);
+         CHECK(mix[4824] == romFrames[4824]);
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).learning);
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).gain == doctest::Approx(FromDecibels(12.f)).epsilon(0.01));
+         // It gets there 1 dB a second, without a step
+         mix = playLearning(1);
+         CHECK(at(mix, 12) == doctest::Approx(reached(0.f, 12)).epsilon(0.0005));
+         CHECK(at(mix, 24012) == doctest::Approx(reached(0.f, 24012)).epsilon(0.0005));
+         CHECK(at(mix, 47964) == doctest::Approx(reached(0.f, 47964)).epsilon(0.0005));
+         mix = playLearning(5);
+         CHECK(at(mix, 12) == doctest::Approx(reached(5.f, 12)).epsilon(0.0005));
+         CHECK(at(mix, 47964) == doctest::Approx(reached(5.f, 47964)).epsilon(0.0005));
+         // And stays there: the lane is at the target for the rest of its first session
+         mix = playLearning(10);
+         CHECK(at(mix, 12) == doctest::Approx(FromDecibels(12.f)).epsilon(0.01));
+         CHECK(at(mix, 47964) == doctest::Approx(FromDecibels(12.f)).epsilon(0.01));
+         CHECK(Measure(mix, 48000, 2) == doctest::Approx(-28.f).epsilon(0.1 / 28.));
+         // Switched off, it is back to its own level at once
+         normalizer.EndSession();
+         mix = play(1.f, 1.f, 0.f);
+         CHECK(mix[4824] == romFrames[4824]);
+         // The next session starts from what was learned: a fixed gain, from the first sample
+         normalizer.BeginSession(file, -28.f);
+         CHECK(!lane(normalizer.GetReport(), "PinMAME"s).learning);
+         mix = playLearning(2);
+         CHECK(at(mix, 12) == doctest::Approx(FromDecibels(12.f)).epsilon(0.01));
+         normalizer.EndSession();
+      }
+
+      SUBCASE("the gain of a lane that learns goes on moving while the lane is silent")
+      {
+         const std::filesystem::path file = MeasureFile("learning-silence.loudness.ini"s);
+         normalizer.BeginSession(file, -28.f);
+         for (int i = 0; i < 31; i++)
+         {
+            play(1.f, 1.f, 0.f);
+            normalizer.UpdateLearning();
+         }
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).gain == doctest::Approx(FromDecibels(12.f)).epsilon(0.01));
+         // 6 s without a sound of the rom: its next one starts 6 dB up, and goes on from there
+         REQUIRE(ma_node_detach_output_bus(&rom.node, 0) == MA_SUCCESS);
+         play(6.f, 1.f, 0.f);
+         REQUIRE(ma_node_attach_output_bus(&rom.node, 0, romBus, 0) == MA_SUCCESS);
+         vector<float> mix = play(1.f, 1.f, 0.f);
+         CHECK(mix[12 * 2] / romFrames[12 * 2] == doctest::Approx(FromDecibels(6.f + 13.f / 48000.f)).epsilon(0.001));
+         CHECK(mix[47964 * 2] / romFrames[47964 * 2] == doctest::Approx(FromDecibels(6.f + 47965.f / 48000.f)).epsilon(0.001));
+         // A silence longer than what was left: it is there
+         REQUIRE(ma_node_detach_output_bus(&rom.node, 0) == MA_SUCCESS);
+         play(20.f, 1.f, 0.f);
+         REQUIRE(ma_node_attach_output_bus(&rom.node, 0, romBus, 0) == MA_SUCCESS);
+         mix = play(1.f, 1.f, 0.f);
+         CHECK(mix[12 * 2] / romFrames[12 * 2] == doctest::Approx(FromDecibels(12.f)).epsilon(0.01));
+         normalizer.EndSession();
+      }
+
+      SUBCASE("measurements forgotten during a game: the lane is back to its own level at once, then learns again")
+      {
+         const std::filesystem::path file = MeasureFile("learning-reset.loudness.ini"s);
+         normalizer.BeginSession(file, -28.f);
+         play(60.f, 1.f, 0.f);
+         normalizer.EndSession();
+         normalizer.BeginSession(file, -28.f);
+         vector<float> mix = play(1.f, 1.f, 0.f);
+         CHECK(mix[4824] == doctest::Approx(romFrames[4824] * FromDecibels(12.f)).epsilon(0.01));
+         normalizer.ResetMeasurements();
+         normalizer.UpdateLearning();
+         mix = play(1.f, 1.f, 0.f);
+         CHECK(mix[4824] == romFrames[4824]); // 50 ms later
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).learning);
+         for (int i = 0; i < 30; i++) // With the second above: enough was heard again
+         {
+            play(1.f, 1.f, 0.f);
+            normalizer.UpdateLearning();
+         }
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).gain == doctest::Approx(FromDecibels(12.f)).epsilon(0.01));
+         mix = play(1.f, 1.f, 0.f);
+         CHECK(mix[47964 * 2] / romFrames[47964 * 2] == doctest::Approx(FromDecibels(47965.f / 48000.f)).epsilon(0.001));
          normalizer.EndSession();
       }
 
