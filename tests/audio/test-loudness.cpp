@@ -580,6 +580,131 @@ TEST_CASE("Loudness normalizer sessions")
    ma_engine_uninit(&engine);
 }
 
+// What the processing itself adds to a source, measured against the exact result computed in double precision.
+// The source is the kind a quiet ROM gives: 16 bit samples peaking at -34 dBFS, turned up by 26 dB
+TEST_CASE("Loudness noise")
+{
+   constexpr unsigned int sampleRate = 48000;
+   constexpr double seconds = 70.;
+   const size_t frameCount = static_cast<size_t>(seconds * sampleRate);
+   // Three tones, their sum peaking at -34 dBFS: what the source would be without rounding, and as 16 bit samples
+   vector<double> exact(frameCount);
+   vector<float> frames(frameCount * 2);
+   const double amplitude = pow(10., -34. / 20.) / 2.35;
+   double sourceError = 0.;
+   for (size_t i = 0; i < frameCount; i++)
+   {
+      const double t = static_cast<double>(i) / sampleRate;
+      exact[i] = amplitude * (sin(2. * M_PI * 220. * t) + sin(2. * M_PI * 1000. * t + 1.) + 0.35 * sin(2. * M_PI * 3301. * t + 2.));
+      const double rounded = round(exact[i] * 32768.) / 32768.;
+      frames[i * 2] = frames[i * 2 + 1] = static_cast<float>(rounded); // Exact: a 16 bit integer over a power of 2
+      sourceError += (rounded - exact[i]) * (rounded - exact[i]);
+   }
+   const auto toDb = [](const double sumOfSquares, const size_t count) { return sumOfSquares <= 0. ? -1000. : 10. * log10(sumOfSquares / static_cast<double>(count)); };
+   const double sourceNoise = toDb(sourceError, frameCount);
+
+   ma_engine engine;
+   ma_engine_config engineConfig = ma_engine_config_init();
+   engineConfig.noDevice = MA_TRUE;
+   engineConfig.channels = 2;
+   engineConfig.sampleRate = sampleRate;
+   REQUIRE(ma_engine_init(&engineConfig, &engine) == MA_SUCCESS);
+   SignalNode rom {};
+   const ma_uint32 channels = 2;
+   ma_node_config nodeConfig = ma_node_config_init();
+   nodeConfig.vtable = &g_signalNodeVTable;
+   nodeConfig.pOutputChannels = &channels;
+   REQUIRE(ma_node_init(ma_engine_get_node_graph(&engine), &nodeConfig, nullptr, &rom.node) == MA_SUCCESS);
+   rom.frames = &frames;
+   rom.volume = 1.f;
+   {
+      LoudnessNormalizer normalizer;
+      ma_node* const bus = normalizer.GetLaneBus(&engine, "PinMAME"s, LoudnessNormalizer::Output::Backglass);
+      REQUIRE(ma_node_attach_output_bus(&rom.node, 0, bus, 0) == MA_SUCCESS);
+      const auto play = [&]()
+      {
+         rom.pos = 0;
+         vector<float> out(frames.size());
+         for (size_t pos = 0; pos < frameCount; pos += 480)
+            ma_engine_read_pcm_frames(&engine, &out[pos * 2], min<size_t>(480, frameCount - pos), nullptr);
+         return out;
+      };
+
+      // A first game to measure the source, then one where it is turned up by 26 dB
+      const std::filesystem::path file = MeasureFile("noise.loudness.ini"s);
+      normalizer.BeginSession(file, -28.f);
+      play();
+      const float loudness = normalizer.GetReport()[0].sessionLoudness;
+      normalizer.EndSession();
+      normalizer.BeginSession(file, loudness + 26.f);
+      const float gain = normalizer.GetReport()[0].gain;
+      CHECK(gain == doctest::Approx(FromDecibels(26.f)).epsilon(0.001));
+      const vector<float> out = play();
+      normalizer.EndSession();
+
+      // Past the first second: the gain is the one of the session
+      const size_t first = sampleRate;
+      double ownError = 0., totalError = 0., signal = 0.;
+      for (size_t i = first; i < frameCount; i++)
+      {
+         const double ideal = static_cast<double>(frames[i * 2]) * static_cast<double>(gain); // What it was given, times the gain
+         const double wanted = exact[i] * static_cast<double>(gain); // What the source would be without its rounding, times the gain
+         ownError += (out[i * 2] - ideal) * (out[i * 2] - ideal);
+         totalError += (out[i * 2] - wanted) * (out[i * 2] - wanted);
+         signal += wanted * wanted;
+      }
+      const size_t count = frameCount - first;
+      const double ownNoise = toDb(ownError, count), totalNoise = toDb(totalError, count), signalLevel = toDb(signal, count);
+
+      // The same sound given 26 dB louder by its source, and left as it is
+      double loudSourceError = 0.;
+      for (size_t i = first; i < frameCount; i++)
+      {
+         const double wanted = exact[i] * static_cast<double>(gain);
+         const double rounded = round(wanted * 32768.) / 32768.;
+         loudSourceError += (rounded - wanted) * (rounded - wanted);
+      }
+      const double loudSourceNoise = toDb(loudSourceError, count);
+
+      // The limiter, on a mix under its ceiling: the same samples, 2 ms later
+      OutputStage stage;
+      stage.Init(sampleRate, 2);
+      stage.SetLimiting(true);
+      vector<float> limited = out;
+      for (size_t pos = 0; pos < frameCount; pos += 480)
+         stage.Process(&limited[pos * 2], static_cast<unsigned int>(min<size_t>(480, frameCount - pos)));
+      const size_t lookAhead = static_cast<size_t>(sampleRate * OutputLimiter::kLookAheadMs / 1000.f);
+      size_t changed = 0;
+      for (size_t i = first; i < frameCount; i++)
+         changed += limited[i * 2] != out[(i - lookAhead) * 2] ? 1 : 0;
+
+      // And what a 16 bit device does to the result
+      double deviceError = 0.;
+      for (size_t i = first; i < frameCount; i++)
+      {
+         const double rounded = round(static_cast<double>(out[i * 2]) * 32768.) / 32768.;
+         deviceError += (rounded - out[i * 2]) * (rounded - out[i * 2]);
+      }
+      const double deviceNoise = toDb(deviceError, count);
+
+      MESSAGE("signal after the gain: " << signalLevel << " dBFS RMS");
+      MESSAGE("rounding of the 16 bit source, before the gain: " << sourceNoise << " dBFS RMS");
+      MESSAGE("the same after the gain of +26 dB: " << totalNoise << " dBFS RMS, " << (signalLevel - totalNoise) << " dB under the signal");
+      MESSAGE("added by the gain itself: " << ownNoise << " dBFS RMS");
+      MESSAGE("samples changed by the idle limiter: " << changed);
+      MESSAGE("same sound given 26 dB louder by its source: " << loudSourceNoise << " dBFS RMS");
+      MESSAGE("rounding of a 16 bit output device: " << deviceNoise << " dBFS RMS");
+
+      CHECK(ownNoise < -140.); // Nothing that can be heard, or measured on a sound card
+      CHECK(changed == 0);
+      CHECK(totalNoise == doctest::Approx(sourceNoise + 26.).epsilon(0.005)); // The noise of the source follows its gain, no more
+      CHECK(loudSourceNoise == doctest::Approx(sourceNoise).epsilon(0.005));
+      ma_node_detach_output_bus(&rom.node, 0);
+   }
+   ma_node_uninit(&rom.node, nullptr);
+   ma_engine_uninit(&engine);
+}
+
 TEST_CASE("Output limiter")
 {
    const unsigned int sampleRate = 48000;
