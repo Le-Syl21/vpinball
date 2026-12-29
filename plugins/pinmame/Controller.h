@@ -160,6 +160,8 @@ public:
    const string& GetVpmPath() const { return m_vpmPath; }
 
    void SetCheat(bool cheat) { m_cheat = cheat; }
+   void SetFactoryVolumeMax(bool factoryVolumeMax) { m_factoryVolumeMax = factoryVolumeMax; }
+   bool GetFactoryVolumeMax() const { return m_factoryVolumeMax; }
 
 private:
    string m_vpmPath;
@@ -223,6 +225,7 @@ private:
    void (*m_onGameEndHandler)(Controller*) = nullptr;
 
    bool m_cheat = false;
+   bool m_factoryVolumeMax = false; // PinMAME's factory_volume_max option: on when the host levels the audio sources (see IsHostLevelingAudio)
 
    const std::thread::id m_threadLock;
 };
