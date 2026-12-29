@@ -195,7 +195,7 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 
 <h2>Deux règles</h2>
 <h3>Un seul gain par source, fixe pendant toute la partie</h3>
-<p>Loudness ne compresse pas, et ne retouche pas le volume en cours de route. Une source est montée ou baissée en bloc, une fois, au lancement de la table. Le knocker reste aussi loin au-dessus de la musique que l'auteur l'a voulu.</p>
+<p>Loudness ne compresse pas, et ne retouche pas le volume en cours de route. Une source est montée ou baissée en bloc. Son gain est fixé au lancement de la table, et ensuite il ne bouge que si tu changes toi-même un réglage. Le knocker reste aussi loin au-dessus de la musique que l'auteur l'a voulu.</p>
 <figure><div class="plate"><svg viewBox="0 0 760 250" role="img" aria-label="Un seul gain par source, fixe pendant toute la partie">
 <text class="t tb" x="10" y="16">Tel que la table le joue</text>
 <line class="axis" x1="10" y1="200" x2="230" y2="200"/>
@@ -335,7 +335,7 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <rect class="seg off" x="592" y="222" width="160" height="34"/>
 <text class="ts tm" x="672.0" y="243" text-anchor="middle">pas mesuré</text>
 <rect class="segframe" x="8" y="222" width="744" height="34" rx="6"/>
-</svg></div><figcaption>Les gains d'une partie viennent des parties d'avant. Ils ne bougent pas pendant la partie.</figcaption></figure>
+</svg></div><figcaption>Les gains d'une partie viennent des parties d'avant. Ils ne bougent pas pendant la partie, sauf si tu changes un réglage.</figcaption></figure>
 <p>Seul ce qui joue pendant une partie compte : Loudness mesure tant qu'une bille a bougé dans les 15 dernières secondes. Le mode attract est laissé de côté, parce qu'un flipper y passe des heures et que ça ne ressemble pas au son d'une partie.</p>
 <p>Une source reçoit un gain une fois que 30 secondes de son ont été mesurées. D'ici là, elle joue à son niveau d'origine.</p>
 
@@ -381,9 +381,11 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <pre><code>[Player]
 Loudness = 1
 LoudnessTarget = -28</code></pre>
-<p>Ou dans le jeu : F12, puis Audio, puis Loudness. Dans les deux cas, un changement s'applique au prochain lancement d'une table.</p>
 <div class="tablewrap"><table><thead><tr><th>Clé</th><th>Valeurs</th><th>Ce qu'elle fait</th></tr></thead><tbody><tr><td><code>Loudness</code></td><td>0 ou 1, éteint par défaut</td><td>active Loudness</td></tr><tr><td><code>LoudnessTarget</code></td><td>−40 à −14 LUFS, −28 par défaut</td><td>le niveau auquel chaque source est amenée</td></tr></tbody></table></div>
 <p>Changer la cible ne demande pas de nouvelle mesure : les gains sont recalculés à partir de ce qui est dans le fichier. Les deux clés peuvent se régler pour une seule table, comme n'importe quel réglage.</p>
+<p>Ou dans le jeu : F12, puis Audio, puis Loudness. Là, un changement s'entend tout de suite : tu peux activer ou couper Loudness et déplacer la cible pendant que la table joue. Le niveau glisse vers sa nouvelle valeur en une fraction de seconde, sans clic.</p>
+<p>Sous les deux réglages, la page affiche ce qui a été mesuré pour la table jusqu'ici, et le gain que chaque source en reçoit. <em>Reset Loudness Measurements</em> oublie tout ça : les sources reviennent à leur niveau d'origine, et la table est mesurée à nouveau comme si elle n'avait jamais été jouée.</p>
+<p>Couper puis réactiver Loudness pendant une partie lui fait prendre en compte ce que cette partie a mesuré jusque-là, en plus des parties d'avant.</p>
 <p>Tant que Loudness est actif, le gain de chaque source (les clés <code>AudioSource.….Gain</code>, les curseurs de la page Audio) n'est pas utilisé : c'est Loudness qui règle le niveau des sources. Les deux volumes principaux, fronton et plateau, marchent comme avant.</p>
 <p>−28 LUFS, c'est bas exprès. Monte l'ampli du flipper une fois, et n'y touche plus.</p>
 <h3>Pourquoi −28</h3>
@@ -409,13 +411,13 @@ Peak = 1.675125
 Loudness = -18.02
 Blocks = 0:1 6:1 19:1 31:1 32:1 33:2 35:1 …</code></pre>
 <p>Il y a une section par source. <code>Loudness</code> est là pour que tu puisses lire le niveau. VPX travaille à partir de <code>Blocks</code>, le nombre de tranches de 0,4 s entendues à chaque niveau : c'est ce qui permet d'additionner les parties d'une table. <code>Peak</code> est le plus fort échantillon, où 1 est la pleine échelle.</p>
-<p>Supprime le fichier pour reprendre la mesure d'une table depuis le début, par exemple après avoir installé un autre pack PuP ou AltSound.</p>
+<p>Pour reprendre la mesure d'une table depuis le début, par exemple après avoir installé un autre pack PuP ou AltSound, utilise <em>Reset Loudness Measurements</em> dans la page Audio (F12). Supprimer le fichier quand VPX est fermé fait la même chose.</p>
 
 <h2>Ce qu'il ne fait pas encore</h2>
 <ul><li>La première partie d'une table n'est pas mise à niveau : il n'y a encore rien dans le fichier. Le limiteur, lui, est déjà actif.</li><li>En VR, le son passe par le chemin spatial : les sources n'y sont ni mesurées ni mises à niveau. Seul le limiteur agit.</li><li>La sortie haptique n'est pas touchée.</li><li>Quand fronton et plateau vont sur les mêmes enceintes, chaque sortie est limitée de son côté, et c'est le système qui les additionne après VPX.</li><li>Une ROM très faible, beaucoup montée, a son souffle monté avec elle (Apollo 13 : +26 dB).</li><li>Windows, Linux et les installations multicanal (SSF) restent à essayer.</li></ul>
 
 <h2>Dans le code</h2>
-<ul class="files"><li><code>src/audio/LoudnessNormalizer</code><span>un bus par voie : la mesure, applique son gain, tient le fichier</span></li><li><code>src/audio/LoudnessMeter</code><span>la mesure BS.1770, gardée en histogramme qui s'additionne</span></li><li><code>src/audio/OutputLimiter</code><span>le limiteur et les compteurs de chaque sortie</span></li><li><code>src/core/GameSession.cpp</code><span>commence et termine la mesure avec la table</span></li><li><code>src/core/player.cpp</code><span>dit quand une bille est en jeu</span></li><li><code>tests/audio/test-loudness.cpp</code><span>les tests</span></li></ul>
+<ul class="files"><li><code>src/audio/LoudnessNormalizer</code><span>un bus par voie : la mesure, applique son gain, tient le fichier</span></li><li><code>src/audio/LoudnessMeter</code><span>la mesure BS.1770, gardée en histogramme qui s'additionne</span></li><li><code>src/audio/OutputLimiter</code><span>le limiteur et les compteurs de chaque sortie</span></li><li><code>src/core/GameSession.cpp</code><span>commence et termine la mesure avec la table</span></li><li><code>src/core/player.cpp</code><span>dit quand une bille est en jeu, applique un réglage changé en cours de partie</span></li><li><code>src/ui/live/ingameui/AudioSettingsPage</code><span>la section Loudness de la page Audio</span></li><li><code>tests/audio/test-loudness.cpp</code><span>les tests</span></li></ul>
 </main>
 </body>
 </html>

@@ -195,7 +195,7 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 
 <h2>Two rules</h2>
 <h3>One gain per source, fixed for the whole game</h3>
-<p>Loudness does not compress, and it does not ride the volume. A source is turned up or down as a whole, once, when the table starts. The knocker stays as far above the music as the author put it.</p>
+<p>Loudness does not compress, and it does not ride the volume. A source is turned up or down as a whole. Its gain is set when the table starts, and after that it only moves if you change a setting yourself. The knocker stays as far above the music as the author put it.</p>
 <figure><div class="plate"><svg viewBox="0 0 760 250" role="img" aria-label="One gain per source, fixed for the whole game">
 <text class="t tb" x="10" y="16">As the table plays it</text>
 <line class="axis" x1="10" y1="200" x2="230" y2="200"/>
@@ -335,7 +335,7 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <rect class="seg off" x="592" y="222" width="160" height="34"/>
 <text class="ts tm" x="672.0" y="243" text-anchor="middle">not measured</text>
 <rect class="segframe" x="8" y="222" width="744" height="34" rx="6"/>
-</svg></div><figcaption>The gains of a game come from the games before it. They do not move during the game.</figcaption></figure>
+</svg></div><figcaption>The gains of a game come from the games before it. They do not move during the game, unless you change a setting.</figcaption></figure>
 <p>Only what plays during a game counts: Loudness measures while a ball has moved in the last 15 seconds. Attract mode is left out, because a cabinet spends hours in it and it does not sound like a game.</p>
 <p>A source gets a gain once 30 seconds of its sound have been measured. Until then it plays at its own level.</p>
 
@@ -381,9 +381,11 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <pre><code>[Player]
 Loudness = 1
 LoudnessTarget = -28</code></pre>
-<p>Or in the game: F12, then Audio, then Loudness. Either way, a change applies when a table next starts.</p>
 <div class="tablewrap"><table><thead><tr><th>Key</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr><td><code>Loudness</code></td><td>0 or 1, off by default</td><td>turns Loudness on</td></tr><tr><td><code>LoudnessTarget</code></td><td>−40 to −14 LUFS, −28 by default</td><td>the level every source is brought to</td></tr></tbody></table></div>
 <p>Changing the target needs no new measurement: the gains are worked out again from what is on file. Both keys can be set for one table only, like any other setting.</p>
+<p>Or in the game: F12, then Audio, then Loudness. There, a change is heard at once: you can turn Loudness on or off and move the target while the table plays. The level slides to its new value in a fraction of a second, without a click.</p>
+<p>Under the two settings, the page shows what was measured for the table so far, and the gain each source gets from it. <em>Reset Loudness Measurements</em> forgets all of it: the sources go back to their own level, and the table is measured again as if it had never been played.</p>
+<p>Turning Loudness off and on again during a game makes it use what this game has measured so far, on top of the games before.</p>
 <p>While Loudness is on, the gain of each source (the <code>AudioSource.….Gain</code> keys, the sliders of the Audio page) is not used: Loudness sets the level of the sources. The two main volumes, backglass and playfield, work as before.</p>
 <p>−28 LUFS is low on purpose. Turn the amplifier of the cabinet up once, and leave it there.</p>
 <h3>Why −28</h3>
@@ -409,13 +411,13 @@ Peak = 1.675125
 Loudness = -18.02
 Blocks = 0:1 6:1 19:1 31:1 32:1 33:2 35:1 …</code></pre>
 <p>There is one section per source. <code>Loudness</code> is there for you to read. VPX works from <code>Blocks</code>, the number of 0.4 s slices heard at each level, which is what lets the games of a table add up. <code>Peak</code> is the highest sample, where 1 is full scale.</p>
-<p>Delete the file to measure a table again from the start, for instance after installing another PuP or AltSound pack.</p>
+<p>To measure a table again from the start, for instance after installing another PuP or AltSound pack, use <em>Reset Loudness Measurements</em> in the Audio page (F12). Deleting the file while VPX is closed does the same.</p>
 
 <h2>What it does not do yet</h2>
 <ul><li>The first game of a table is not levelled: there is nothing on file yet. The limiter is already on.</li><li>In VR, sound goes through the spatial path: the sources are neither measured nor levelled there. Only the limiter acts.</li><li>The haptic output is left alone.</li><li>When backglass and playfield go to the same speakers, each output is limited on its own, and the system adds them up after VPX.</li><li>A very quiet ROM that is turned up a lot has its hiss turned up with it (Apollo 13: +26 dB).</li><li>Windows, Linux and multichannel (SSF) setups are still to be tried.</li></ul>
 
 <h2>In the code</h2>
-<ul class="files"><li><code>src/audio/LoudnessNormalizer</code><span>one bus per lane: measures it, applies its gain, keeps the file</span></li><li><code>src/audio/LoudnessMeter</code><span>the BS.1770 measurement, kept as a histogram that adds up</span></li><li><code>src/audio/OutputLimiter</code><span>the limiter and the counters of each output</span></li><li><code>src/core/GameSession.cpp</code><span>starts and ends the measurement with the table</span></li><li><code>src/core/player.cpp</code><span>tells when a ball is in play</span></li><li><code>tests/audio/test-loudness.cpp</code><span>the tests</span></li></ul>
+<ul class="files"><li><code>src/audio/LoudnessNormalizer</code><span>one bus per lane: measures it, applies its gain, keeps the file</span></li><li><code>src/audio/LoudnessMeter</code><span>the BS.1770 measurement, kept as a histogram that adds up</span></li><li><code>src/audio/OutputLimiter</code><span>the limiter and the counters of each output</span></li><li><code>src/core/GameSession.cpp</code><span>starts and ends the measurement with the table</span></li><li><code>src/core/player.cpp</code><span>tells when a ball is in play, applies a setting changed during a game</span></li><li><code>src/ui/live/ingameui/AudioSettingsPage</code><span>the Loudness section of the Audio page</span></li><li><code>tests/audio/test-loudness.cpp</code><span>the tests</span></li></ul>
 </main>
 </body>
 </html>
