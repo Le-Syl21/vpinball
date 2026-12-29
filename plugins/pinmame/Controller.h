@@ -160,6 +160,7 @@ public:
    const string& GetVpmPath() const { return m_vpmPath; }
 
    void SetCheat(bool cheat) { m_cheat = cheat; }
+   void SetFactoryVolumeMax(bool factoryVolumeMax) { m_factoryVolumeMax = factoryVolumeMax; }
 
 private:
    string m_vpmPath;
@@ -223,6 +224,7 @@ private:
    void (*m_onGameEndHandler)(Controller*) = nullptr;
 
    bool m_cheat = false;
+   bool m_factoryVolumeMax = false; // The sound board plays at its loudest volume, for a host that sets the level itself (Loudness)
 
    const std::thread::id m_threadLock;
 };

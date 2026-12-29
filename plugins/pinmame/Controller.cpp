@@ -207,6 +207,7 @@ void Controller::Run(int32_t hParentWnd, int nMinVersion)
 
    // Apply after PinmameSetConfig: it clears the whole options struct
    PinmameSetCheat(m_cheat);
+   PinmameSetFactoryVolumeMax(m_factoryVolumeMax);
 
    // Search and load a memory map with its platform if provided (see https://github.com/tomlogic/pinmame-nvram-maps)
    if (std::error_code ec; std::filesystem::exists(m_memmapPath, ec))

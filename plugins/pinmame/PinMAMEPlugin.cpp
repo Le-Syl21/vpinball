@@ -236,6 +236,7 @@ LPI_IMPLEMENT_CPP // Implement shared log support
 
 MSGPI_FOLDER_VAL_SETTING(pinMAMEPathProp, "PinMAMEPath", "PinMAME Folder", "Folder that contains PinMAME subfolders (roms, nvram, ...)", true, "", 1024);
 MSGPI_BOOL_VAL_SETTING(cheatProp, "Cheat", "Cheat Mode", "Enable the PinMAME cheat option (applied when a game starts)", true, false);
+MSGPI_BOOL_VAL_SETTING(factoryVolumeMaxProp, "FactoryVolumeMax", "Factory Volume Max", "For Loudness: DCS, Pinball 2000 and Whitestar sound boards play at their loudest volume instead of the game's, which uses more of their 16 bits. Without Loudness these games are 11 to 33 dB louder. Applied when a game starts; then reset the loudness measurements of the tables already played", true, false);
 
 void PINMAMECALLBACK OnLogMessage(PINMAME_LOG_LEVEL logLevel, const char* format, va_list args, void* const pUserData)
 {
@@ -406,6 +407,7 @@ MSGPI_EXPORT void MSGPIAPI PinMAMEPluginLoad(const uint32_t sessionId, const Msg
 
    msgApi->RegisterSetting(endpointId, &pinMAMEPathProp);
    msgApi->RegisterSetting(endpointId, &cheatProp);
+   msgApi->RegisterSetting(endpointId, &factoryVolumeMaxProp);
 
    // Contribute our API to the script engine
    getScriptApiMsgId = msgApi->GetMsgID(SCRIPTPI_NAMESPACE, SCRIPTPI_MSG_GET_API);
@@ -548,6 +550,7 @@ MSGPI_EXPORT void MSGPIAPI PinMAMEPluginLoad(const uint32_t sessionId, const Msg
       pController->SetOnGameStartHandler(OnControllerGameStart);
       pController->SetOnGameEndHandler(OnControllerGameEnd);
       pController->SetCheat(cheatProp_Val);
+      pController->SetFactoryVolumeMax(factoryVolumeMaxProp_Val);
       controller = pController;
 
       return static_cast<void*>(pController);
