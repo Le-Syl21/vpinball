@@ -75,6 +75,8 @@ svg .brace { fill: none; stroke: var(--muted); stroke-width: 1.2; }
 svg .box { fill: var(--ground); stroke: var(--rule); stroke-width: 1.2; }
 svg .box.gain { fill: var(--surface); stroke: var(--accent); }
 svg .box.lim, svg .seg.on { fill: var(--accent); stroke: none; }
+svg .knob { fill: var(--surface); stroke: var(--muted); stroke-width: 1.4; } svg .hand { stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; }
+svg .tk { fill: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
 svg .box.on { stroke: var(--accent); } svg .box.file { fill: var(--code); }
 svg .wire { fill: none; stroke: var(--muted); stroke-width: 1.3; } svg .arrowhead, svg .spk { fill: var(--muted); }
 svg .seg.off { fill: url(#hatch); } svg .hatch { stroke: var(--rule); stroke-width: 3; }
@@ -234,70 +236,81 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 
 <h2>Où ça se place dans VPX</h2>
 <p>VPX mélange le son par voies. La table en a deux : ce qu'elle joue sur les enceintes du plateau, et ce qu'elle joue sur celles du fronton, musique comprise. Chaque plugin qui joue du son a la sienne : PinMAME pour la ROM, AltSound, PuP, un jeu P-ROC. Loudness mesure chaque voie et lui donne son gain, puis un limiteur surveille chaque sortie.</p>
-<figure><div class="plate"><svg viewBox="0 0 760 392" role="img" aria-label="Où ça se place dans VPX">
+<figure><div class="plate"><svg viewBox="0 0 768 400" role="img" aria-label="Où ça se place dans VPX">
 <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
 <text class="ts tm" x="8" y="14">Sources</text>
-<text class="ts tm" x="252" y="14">Pour chaque source</text>
-<text class="ts tm" x="432" y="14">Sorties</text>
-<text class="ts tm" x="602" y="14">Filet de sécurité</text>
-<rect class="box" x="8" y="28" width="204" height="46" rx="6"/>
+<text class="ts tm" x="238" y="14">Pour chaque source</text>
+<text class="ts tm" x="408" y="14">Sorties</text>
+<text class="ts tm" x="620" y="14">Filet de sécurité</text>
+<text class="ts tm" x="566" y="14" text-anchor="middle">Volume principal</text>
+<rect class="box" x="8" y="28" width="196" height="46" rx="6"/>
 <text class="t tb" x="20" y="47">ROM</text>
 <text class="ts tm" x="20" y="64">plugin PinMAME</text>
-<line class="wire" x1="212" y1="51" x2="250" y2="51" marker-end="url(#ah)"/>
-<rect class="box gain" x="252" y="33" width="124" height="36" rx="18"/>
-<text class="ts ta" x="314" y="55" text-anchor="middle">mesure, gain</text>
-<path class="wire" d="M376 51 C404 51 402 146 430 146" marker-end="url(#ah)"/>
-<rect class="box" x="8" y="88" width="204" height="46" rx="6"/>
+<line class="wire" x1="204" y1="51" x2="236" y2="51" marker-end="url(#ah)"/>
+<rect class="box gain" x="238" y="33" width="116" height="36" rx="18"/>
+<text class="ts ta" x="296" y="55" text-anchor="middle">mesure, gain</text>
+<path class="wire" d="M354 51 C381 51 379 146 406 146" marker-end="url(#ah)"/>
+<rect class="box" x="8" y="88" width="196" height="46" rx="6"/>
 <text class="t tb" x="20" y="107">AltSound</text>
 <text class="ts tm" x="20" y="124">pack, à la place de la ROM</text>
-<line class="wire" x1="212" y1="111" x2="250" y2="111" marker-end="url(#ah)"/>
-<rect class="box gain" x="252" y="93" width="124" height="36" rx="18"/>
-<text class="ts ta" x="314" y="115" text-anchor="middle">mesure, gain</text>
-<path class="wire" d="M376 111 C404 111 402 158.5 430 158.5" marker-end="url(#ah)"/>
-<rect class="box" x="8" y="148" width="204" height="46" rx="6"/>
+<line class="wire" x1="204" y1="111" x2="236" y2="111" marker-end="url(#ah)"/>
+<rect class="box gain" x="238" y="93" width="116" height="36" rx="18"/>
+<text class="ts ta" x="296" y="115" text-anchor="middle">mesure, gain</text>
+<path class="wire" d="M354 111 C381 111 379 158.5 406 158.5" marker-end="url(#ah)"/>
+<rect class="box" x="8" y="148" width="196" height="46" rx="6"/>
 <text class="t tb" x="20" y="167">PuP</text>
 <text class="ts tm" x="20" y="184">pack, en plus de la ROM</text>
-<line class="wire" x1="212" y1="171" x2="250" y2="171" marker-end="url(#ah)"/>
-<rect class="box gain" x="252" y="153" width="124" height="36" rx="18"/>
-<text class="ts ta" x="314" y="175" text-anchor="middle">mesure, gain</text>
-<path class="wire" d="M376 171 C404 171 402 171 430 171" marker-end="url(#ah)"/>
-<rect class="box" x="8" y="208" width="204" height="46" rx="6"/>
+<line class="wire" x1="204" y1="171" x2="236" y2="171" marker-end="url(#ah)"/>
+<rect class="box gain" x="238" y="153" width="116" height="36" rx="18"/>
+<text class="ts ta" x="296" y="175" text-anchor="middle">mesure, gain</text>
+<path class="wire" d="M354 171 C381 171 379 171 406 171" marker-end="url(#ah)"/>
+<rect class="box" x="8" y="208" width="196" height="46" rx="6"/>
 <text class="t tb" x="20" y="227">P-ROC</text>
 <text class="ts tm" x="20" y="244">jeu lancé par son plugin</text>
-<line class="wire" x1="212" y1="231" x2="250" y2="231" marker-end="url(#ah)"/>
-<rect class="box gain" x="252" y="213" width="124" height="36" rx="18"/>
-<text class="ts ta" x="314" y="235" text-anchor="middle">mesure, gain</text>
-<path class="wire" d="M376 231 C404 231 402 183.5 430 183.5" marker-end="url(#ah)"/>
-<rect class="box" x="8" y="268" width="204" height="46" rx="6"/>
+<line class="wire" x1="204" y1="231" x2="236" y2="231" marker-end="url(#ah)"/>
+<rect class="box gain" x="238" y="213" width="116" height="36" rx="18"/>
+<text class="ts ta" x="296" y="235" text-anchor="middle">mesure, gain</text>
+<path class="wire" d="M354 231 C381 231 379 183.5 406 183.5" marker-end="url(#ah)"/>
+<rect class="box" x="8" y="268" width="196" height="46" rx="6"/>
 <text class="t tb" x="20" y="287">Table</text>
 <text class="ts tm" x="20" y="304">sons du fronton, musique</text>
-<line class="wire" x1="212" y1="291" x2="250" y2="291" marker-end="url(#ah)"/>
-<rect class="box gain" x="252" y="273" width="124" height="36" rx="18"/>
-<text class="ts ta" x="314" y="295" text-anchor="middle">mesure, gain</text>
-<path class="wire" d="M376 291 C404 291 402 196 430 196" marker-end="url(#ah)"/>
-<rect class="box" x="8" y="328" width="204" height="46" rx="6"/>
+<line class="wire" x1="204" y1="291" x2="236" y2="291" marker-end="url(#ah)"/>
+<rect class="box gain" x="238" y="273" width="116" height="36" rx="18"/>
+<text class="ts ta" x="296" y="295" text-anchor="middle">mesure, gain</text>
+<path class="wire" d="M354 291 C381 291 379 196 406 196" marker-end="url(#ah)"/>
+<rect class="box" x="8" y="328" width="196" height="46" rx="6"/>
 <text class="t tb" x="20" y="347">Table</text>
 <text class="ts tm" x="20" y="364">sons mécaniques</text>
-<line class="wire" x1="212" y1="351" x2="250" y2="351" marker-end="url(#ah)"/>
-<rect class="box gain" x="252" y="333" width="124" height="36" rx="18"/>
-<text class="ts ta" x="314" y="355" text-anchor="middle">mesure, gain</text>
-<line class="wire" x1="376" y1="351" x2="430" y2="351" marker-end="url(#ah)"/>
-<rect class="box" x="432" y="134" width="128" height="74" rx="6"/>
-<text class="t tb" x="496" y="175.5" text-anchor="middle">Fronton</text>
-<line class="wire" x1="560" y1="171" x2="600" y2="171" marker-end="url(#ah)"/>
-<rect class="box lim" x="602" y="151" width="104" height="40" rx="6"/>
-<text class="ts tw" x="654" y="175" text-anchor="middle">limiteur</text>
-<line class="wire" x1="706" y1="171" x2="730" y2="171" marker-end="url(#ah)"/>
-<path class="spk" d="M736 166 h6 l8 -7 v24 l-8 -7 h-6 z"/>
-<rect class="box" x="432" y="328" width="128" height="46" rx="6"/>
-<text class="t tb" x="496" y="355.5" text-anchor="middle">Plateau</text>
-<line class="wire" x1="560" y1="351" x2="600" y2="351" marker-end="url(#ah)"/>
-<rect class="box lim" x="602" y="331" width="104" height="40" rx="6"/>
-<text class="ts tw" x="654" y="355" text-anchor="middle">limiteur</text>
-<line class="wire" x1="706" y1="351" x2="730" y2="351" marker-end="url(#ah)"/>
-<path class="spk" d="M736 346 h6 l8 -7 v24 l-8 -7 h-6 z"/>
-</svg></div><figcaption>Une mesure et un gain par source, un limiteur par sortie.</figcaption></figure>
+<line class="wire" x1="204" y1="351" x2="236" y2="351" marker-end="url(#ah)"/>
+<rect class="box gain" x="238" y="333" width="116" height="36" rx="18"/>
+<text class="ts ta" x="296" y="355" text-anchor="middle">mesure, gain</text>
+<line class="wire" x1="354" y1="351" x2="406" y2="351" marker-end="url(#ah)"/>
+<rect class="box" x="408" y="134" width="112" height="74" rx="6"/>
+<text class="t tb" x="464" y="175.5" text-anchor="middle">Fronton</text>
+<line class="wire" x1="520" y1="171" x2="548" y2="171" marker-end="url(#ah)"/>
+<circle class="knob" cx="566" cy="171" r="16"/>
+<line class="hand" x1="566" y1="171" x2="571.2" y2="161.9"/>
+<text class="ts tk" x="566" y="205" text-anchor="middle">MusicVolume</text>
+<line class="wire" x1="582" y1="171" x2="618" y2="171" marker-end="url(#ah)"/>
+<rect class="box lim" x="620" y="151" width="96" height="40" rx="6"/>
+<text class="ts tw" x="668" y="175" text-anchor="middle">limiteur</text>
+<line class="wire" x1="716" y1="171" x2="738" y2="171" marker-end="url(#ah)"/>
+<path class="spk" d="M744 166 h6 l8 -7 v24 l-8 -7 h-6 z"/>
+<rect class="box" x="408" y="328" width="112" height="46" rx="6"/>
+<text class="t tb" x="464" y="355.5" text-anchor="middle">Plateau</text>
+<line class="wire" x1="520" y1="351" x2="548" y2="351" marker-end="url(#ah)"/>
+<circle class="knob" cx="566" cy="351" r="16"/>
+<line class="hand" x1="566" y1="351" x2="571.2" y2="341.9"/>
+<text class="ts tk" x="566" y="385" text-anchor="middle">SoundVolume</text>
+<line class="wire" x1="582" y1="351" x2="618" y2="351" marker-end="url(#ah)"/>
+<rect class="box lim" x="620" y="331" width="96" height="40" rx="6"/>
+<text class="ts tw" x="668" y="355" text-anchor="middle">limiteur</text>
+<line class="wire" x1="716" y1="351" x2="738" y2="351" marker-end="url(#ah)"/>
+<path class="spk" d="M744 346 h6 l8 -7 v24 l-8 -7 h-6 z"/>
+</svg></div><figcaption>Une mesure et un gain par source, puis un volume principal et un limiteur par sortie.</figcaption></figure>
 <p>Un pack AltSound joue à la place de la ROM : un seul des deux s'entend et se mesure. Un pack PuP joue en même temps que la ROM : les deux sont mis à niveau, chacun de son côté.</p>
+<p>Avec Loudness, les deux volumes principaux sont ce qu'il te reste à régler à la main : <code>MusicVolume</code> (<em>Backglass Volume</em> dans le jeu) pour tout ce qui sort par le fronton, <code>SoundVolume</code> (<em>Playfield Volume</em>) pour les sons mécaniques. Ils passent avant le limiteur : ils ne peuvent donc jamais faire dépasser une sortie.</p>
+<p>Les deux s'arrêtent à 100 % : pour faire ressortir le plateau, baisse le fronton. L'échelle est douce : 50 % retire 3 dB, 25 % retire 6 dB. Dans la page Audio (F12), décoche <em>Lock Volumes</em> pour en bouger un sans l'autre.</p>
 
 <h2>Comment il apprend une table</h2>
 <ol><li>À la première partie d'une table, Loudness ne fait qu'écouter. Les sources jouent à leur niveau d'origine.</li><li>Quand la table se ferme, ce qui a été mesuré est enregistré dans un petit fichier à côté de la table.</li><li>Dès le lancement suivant de la table, chaque source a son gain. Loudness continue d'écouter : chaque partie rend la mesure plus juste.</li></ol>
@@ -414,7 +427,7 @@ Blocks = 0:1 6:1 19:1 31:1 32:1 33:2 35:1 …</code></pre>
 <p>Pour reprendre la mesure d'une table depuis le début, par exemple après avoir installé un autre pack PuP ou AltSound, utilise <em>Reset Loudness Measurements</em> dans la page Audio (F12). Supprimer le fichier quand VPX est fermé fait la même chose.</p>
 
 <h2>Ce qu'il ne fait pas encore</h2>
-<ul><li>La première partie d'une table n'est pas mise à niveau : il n'y a encore rien dans le fichier. Le limiteur, lui, est déjà actif.</li><li>En VR, le son passe par le chemin spatial : les sources n'y sont ni mesurées ni mises à niveau. Seul le limiteur agit.</li><li>La sortie haptique n'est pas touchée.</li><li>Quand fronton et plateau vont sur les mêmes enceintes, chaque sortie est limitée de son côté, et c'est le système qui les additionne après VPX.</li><li>Une ROM très faible, beaucoup montée, a son souffle monté avec elle (Apollo 13 : +26 dB).</li><li>Windows, Linux et les installations multicanal (SSF) restent à essayer.</li></ul>
+<ul><li>La première partie d'une table n'est pas mise à niveau : il n'y a encore rien dans le fichier. Le limiteur, lui, est déjà actif.</li><li>En VR, le son passe par le chemin spatial : les sources n'y sont ni mesurées ni mises à niveau. Seul le limiteur agit.</li><li>La sortie haptique n'est pas touchée.</li><li>Quand fronton et plateau vont sur les mêmes enceintes, chaque sortie est limitée de son côté, et c'est le système qui les additionne après VPX.</li><li>Une ROM très faible est beaucoup montée (Apollo 13 : +26 dB sur sa table), et le bruit que son son contient monte avec. Personne n'a encore écouté le résultat.</li><li>Windows, Linux et les installations multicanal (SSF) restent à essayer.</li></ul>
 
 <h2>Dans le code</h2>
 <ul class="files"><li><code>src/audio/LoudnessNormalizer</code><span>un bus par voie : la mesure, applique son gain, tient le fichier</span></li><li><code>src/audio/LoudnessMeter</code><span>la mesure BS.1770, gardée en histogramme qui s'additionne</span></li><li><code>src/audio/OutputLimiter</code><span>le limiteur et les compteurs de chaque sortie</span></li><li><code>src/core/GameSession.cpp</code><span>commence et termine la mesure avec la table</span></li><li><code>src/core/player.cpp</code><span>dit quand une bille est en jeu, applique un réglage changé en cours de partie</span></li><li><code>src/ui/live/ingameui/AudioSettingsPage</code><span>la section Loudness de la page Audio</span></li><li><code>tests/audio/test-loudness.cpp</code><span>les tests</span></li></ul>
