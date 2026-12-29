@@ -94,7 +94,7 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <main>
 <nav><a href="README.md#-english">← Index</a><a href="loudness_fra.html" lang="fr">Français</a></nav>
 <h1>Loudness</h1>
-<p class="lede">One table whispers, the next one shouts. With Loudness on, VPX plays every table at the same level, and leaves the mix of each table as its author made it.</p>
+<p class="lede">One table whispers, the next one shouts. With Loudness on, VPX plays every table at the same level. Each sound source is turned up or down as a whole, so what was mixed inside it stays as it was made.</p>
 <p class="note"><strong>Prototype.</strong> Loudness is only in the <a href="https://github.com/Le-Syl21/vpinball/tree/loudness">Le-Syl21/vpinball</a> fork and in <a href="https://github.com/Le-Syl21/vpinball/releases">its builds</a>, where it is off until you turn it on. It is not in VPX 10.9.0. It has been tried on macOS in stereo and on a Linux cabinet with 7.1 sound, by measurement only: nobody has listened to it yet, and how fast a table comes to its level during its first game is still to be set by ear.</p>
 
 <h2 id="change">What it changes</h2>
@@ -199,16 +199,16 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 
 <h2 id="rules">Two rules</h2>
 <h3>One gain per source</h3>
-<p>Loudness does not compress, and it does not ride the volume. A source is turned up or down as a whole, so the knocker stays as far above the music as the author put it. On a table it knows, the gain is there from the first second and stays put for the whole game, unless you change a setting yourself. On a table it does not know yet, it learns the gain while you play and brings the source there once, gently: see <em>How it learns a table</em>.</p>
+<p>Loudness does not compress, and it does not ride the volume. A source is turned up or down as a whole: inside a ROM, the voice stays as far above the music as its authors put it, and among the mechanical sounds of a table, the knocker stays as far above the flippers. On a table it knows, the gain is there from the first second and stays put for the whole game, unless you change a setting yourself. On a table it does not know yet, it learns the gain while you play and brings the source there once, gently: see <em>How it learns a table</em>.</p>
 <figure><div class="plate"><svg viewBox="0 0 760 250" role="img" aria-label="One gain per source">
-<text class="t tb" x="10" y="16">As the table plays it</text>
+<text class="t tb" x="10" y="16">A ROM as it plays</text>
 <line class="axis" x1="10" y1="200" x2="230" y2="200"/>
 <rect class="bar" x="26" y="130" width="44" height="70" rx="3"/>
 <text class="ts tm" x="48" y="217" text-anchor="middle">music</text>
 <rect class="bar" x="94" y="100" width="44" height="100" rx="3"/>
 <text class="ts tm" x="116" y="217" text-anchor="middle">voice</text>
 <rect class="bar" x="162" y="50" width="44" height="150" rx="3"/>
-<text class="ts tm" x="184" y="217" text-anchor="middle">knocker</text>
+<text class="ts tm" x="184" y="217" text-anchor="middle">jingle</text>
 <text class="t tb" x="270" y="16">With Loudness</text>
 <text class="ts tm" x="270" y="33">all down by the same amount</text>
 <line class="axis" x1="270" y1="200" x2="490" y2="200"/>
@@ -217,7 +217,7 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <rect class="bar on" x="354" y="140" width="44" height="60" rx="3"/>
 <text class="ts tm" x="376" y="217" text-anchor="middle">voice</text>
 <rect class="bar on" x="422" y="90" width="44" height="110" rx="3"/>
-<text class="ts tm" x="444" y="217" text-anchor="middle">knocker</text>
+<text class="ts tm" x="444" y="217" text-anchor="middle">jingle</text>
 <path class="brace" d="M476 90 h6 V170 h-6"/>
 <text class="ts ta" x="270" y="240">gaps kept</text>
 <text class="t tb" x="530" y="16">With a compressor</text>
@@ -228,13 +228,13 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <rect class="bar off" x="614" y="128" width="44" height="72" rx="3"/>
 <text class="ts tm" x="636" y="217" text-anchor="middle">voice</text>
 <rect class="bar off" x="682" y="116" width="44" height="84" rx="3"/>
-<text class="ts tm" x="704" y="217" text-anchor="middle">knocker</text>
+<text class="ts tm" x="704" y="217" text-anchor="middle">jingle</text>
 <path class="brace" d="M736 116 h6 V138 h-6"/>
 <text class="ts tm" x="530" y="240">gaps lost</text>
 <path class="brace" d="M216 50 h6 V130 h-6"/>
-</svg></div><figcaption>A fixed gain moves the three sounds together. A compressor would bring them closer to each other, which changes the mix.</figcaption></figure>
+</svg></div><figcaption>One gain moves the three sounds of the ROM together. A compressor would bring them closer to each other, which changes the mix.</figcaption></figure>
 <h3>Every source aims at the same loudness</h3>
-<p>The ROM, an AltSound pack, a PuP pack, a P-ROC game, the mechanical sounds of the table, its music: each one is brought to the same average level, the target. It is −28 LUFS unless you change it.</p>
+<p>The ROM, an AltSound pack, a PuP pack, a P-ROC game, the mechanical sounds of the table, its music: each one is brought to the same average level, the target. It is −28 LUFS unless you change it. So the balance between the sources of a table does change: on Attack from Mars the ROM comes up 11 dB and the mechanical sounds go down 10 dB. It becomes the same on every table, and it is yours to set with the two main volumes, once for all tables (see <em>Where it sits in VPX</em>).</p>
 
 <h2 id="where">Where it sits in VPX</h2>
 <p>VPX mixes sound in lanes. The table has two: what it plays on the playfield speakers, and what it plays on the backglass speakers, music included. Each plugin that plays sound has its own: PinMAME for the ROM, AltSound, PuP, a P-ROC game. Loudness measures each lane and gives it its gain, then a limiter watches each output.</p>
