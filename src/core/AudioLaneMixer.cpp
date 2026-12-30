@@ -6,6 +6,8 @@
 
 #include "audio/AudioPlayer.h"
 #include "audio/AudioStreamPlayer.h"
+#include "audio/LoudnessCatalog.h"
+#include "audio/LoudnessNormalizer.h"
 #include "core/VPXPluginAPIImpl.h"
 #include "plugins/MsgPluginManager.h"
 
@@ -27,6 +29,10 @@ AudioLaneMixer::AudioLaneMixer(MsgPI::MsgPluginManager& pluginManager, VPXPlugin
    msgApi->SubscribeMsg(endpointId, m_getAudioOutputMsgId, OnGetAudioOutput, this);
    m_getAudioLevelingMsgId = msgApi->GetMsgID(CTLPI_NAMESPACE, CTLPI_AUDIO_GET_LEVELING_MSG);
    msgApi->SubscribeMsg(endpointId, m_getAudioLevelingMsgId, OnGetAudioLeveling, this);
+   m_onControllersChangedMsgId = msgApi->GetMsgID(CTLPI_NAMESPACE, CTLPI_CONTROLLERS_ON_CHG_MSG);
+   m_getControllersMsgId = msgApi->GetMsgID(CTLPI_NAMESPACE, CTLPI_CONTROLLERS_GET_MSG);
+   msgApi->SubscribeMsg(endpointId, m_onControllersChangedMsgId, OnControllersChanged, this);
+   OnControllersChanged(m_onControllersChangedMsgId, this, nullptr);
 }
 
 AudioLaneMixer::~AudioLaneMixer()
@@ -41,6 +47,11 @@ AudioLaneMixer::~AudioLaneMixer()
    msgApi->ReleaseMsgID(m_getAudioOutputMsgId);
    msgApi->UnsubscribeMsg(m_getAudioLevelingMsgId, OnGetAudioLeveling, this);
    msgApi->ReleaseMsgID(m_getAudioLevelingMsgId);
+   msgApi->UnsubscribeMsg(m_onControllersChangedMsgId, OnControllersChanged, this);
+   msgApi->ReleaseMsgID(m_onControllersChangedMsgId);
+   msgApi->ReleaseMsgID(m_getControllersMsgId);
+   if (VPX::LoudnessNormalizer* const normalizer = m_audioPlayer.GetLoudnessNormalizer(); normalizer)
+      normalizer->SetKnownLevels({});
 }
 
 void AudioLaneMixer::ClearLanes()
@@ -111,6 +122,33 @@ void AudioLaneMixer::OnGetAudioLeveling(const unsigned int msgId, void* userData
 {
    const AudioLaneMixer* const me = static_cast<AudioLaneMixer*>(userData);
    static_cast<GetAudioLevelingMsg*>(msgData)->leveling = me->m_audioPlayer.IsLoudnessActive() ? 1 : 0;
+}
+
+// The sound of a PinMAME game has a level known beforehand (LoudnessCatalog.h): when it is a loud one, Loudness
+// starts from it on a table it never heard, instead of letting the first game begin at the level of the ROM
+void AudioLaneMixer::OnControllersChanged(const unsigned int msgId, void* userData, void* msgData)
+{
+   const AudioLaneMixer* const me = static_cast<AudioLaneMixer*>(userData);
+   VPX::LoudnessNormalizer* const normalizer = me->m_audioPlayer.GetLoudnessNormalizer();
+   if (normalizer == nullptr)
+      return;
+   const MsgPluginAPI* const msgApi = &me->m_pluginManager.GetMsgAPI();
+   std::vector<VPX::LoudnessNormalizer::KnownLevel> levels;
+   for (const ControllerDef& controller : PinballPlugin::Controller::GetCtrlItems<ControllerDef>(msgApi, me->m_pluginAPI.GetVPXEndPointId(), me->m_getControllersMsgId))
+   {
+      if (PinballPlugin::Controller::CtrlGetGameNamespace(controller.gameId) != std::string_view("pinmame"))
+         continue;
+      const string rom(PinballPlugin::Controller::CtrlGetGameKey(controller.gameId));
+      const std::optional<VPX::RomLoudness> known = VPX::FindRomLoudness(rom);
+      if (!known)
+         continue;
+      // The lane of a plugin is named after its endpoint, see OnAudioSrcChanged
+      MsgEndpointInfo info {};
+      msgApi->GetEndpointInfo(controller.endpointId, &info);
+      levels.push_back({ info.id ? info.id : std::to_string(controller.endpointId), known->loudness, known->peak });
+      PLOGI << std::format("The loudness of the sound of '{}' at its factory volume is known: {:.1f} LUFS", rom, known->loudness);
+   }
+   normalizer->SetKnownLevels(levels);
 }
 
 void AudioLaneMixer::OnAudioUpdated(const unsigned int msgId, void* userData, void* msgData)

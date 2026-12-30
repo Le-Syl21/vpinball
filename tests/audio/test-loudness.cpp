@@ -4,6 +4,7 @@
 #include "../vpx-test.h"
 
 #include "audio/AudioPlayer.h"
+#include "audio/LoudnessCatalog.h"
 #include "audio/LoudnessNormalizer.h"
 #include "audio/LoudnessMeter.h"
 #include "audio/OutputLimiter.h"
@@ -197,6 +198,36 @@ TEST_CASE("Loudness histogram")
       CHECK(sum.GetIntegratedLoudness() < -21.5f);
    }
 
+   SUBCASE("scaled down, it keeps its loudness: old measurements fade without changing what they say")
+   {
+      vector<float> loud, quiet;
+      AppendSine(loud, 48000, 2, 40.f, -20.f);
+      AppendSine(quiet, 48000, 2, 40.f, -26.f);
+      LoudnessMeter meter;
+      meter.Init(48000, 2);
+      meter.Process(loud.data(), static_cast<unsigned int>(loud.size() / 2));
+      meter.Process(quiet.data(), static_cast<unsigned int>(quiet.size() / 2));
+      const LoudnessHistogram whole = meter.GetHistogram();
+      LoudnessHistogram half = whole, tenth = whole, same = whole, none = whole;
+      half.Scale(0.5);
+      tenth.Scale(0.1);
+      same.Scale(1.);
+      none.Scale(0.);
+      CHECK(same == whole);
+      CHECK(none.GetGatedBlockCount() == 0);
+      CHECK(static_cast<double>(half.GetGatedBlockCount()) == doctest::Approx(0.5 * static_cast<double>(whole.GetGatedBlockCount())).epsilon(0.002));
+      CHECK(static_cast<double>(tenth.GetGatedBlockCount()) == doctest::Approx(0.1 * static_cast<double>(whole.GetGatedBlockCount())).epsilon(0.02));
+      CHECK(half.GetIntegratedLoudness() == doctest::Approx(whole.GetIntegratedLoudness()).epsilon(0.05 / 23.));
+      CHECK(tenth.GetIntegratedLoudness() == doctest::Approx(whole.GetIntegratedLoudness()).epsilon(0.1 / 23.));
+      // A single block is kept or dropped, never split
+      LoudnessHistogram one;
+      one.AddBlock(1e-3);
+      one.Scale(0.6);
+      CHECK(one.GetGatedBlockCount() == 1);
+      one.Scale(0.4);
+      CHECK(one.GetGatedBlockCount() == 0);
+   }
+
    SUBCASE("text form")
    {
       LoudnessHistogram histogram;
@@ -233,6 +264,13 @@ TEST_CASE("Loudness normalizer gain")
       CHECK(LoudnessNormalizer::ComputeGain(-48.f, 120.f, FromDecibels(-12.f), -28.f) == doctest::Approx(FromDecibels(11.f)));
       // A source already peaking over the ceiling is lowered more than its loudness asks for
       CHECK(LoudnessNormalizer::ComputeGain(-26.f, 120.f, FromDecibels(3.f), -28.f) == doctest::Approx(FromDecibels(-4.f)));
+   }
+
+   SUBCASE("never more than +30 dB: what is next to silent is not turned up with its noise")
+   {
+      CHECK(LoudnessNormalizer::ComputeGain(-56.f, 120.f, FromDecibels(-40.f), -28.f) == doctest::Approx(FromDecibels(28.f)));
+      CHECK(LoudnessNormalizer::ComputeGain(-66.f, 120.f, FromDecibels(-50.f), -28.f) == doctest::Approx(FromDecibels(30.f)));
+      CHECK(LoudnessNormalizer::ComputeGain(-66.f, 120.f, FromDecibels(-50.f), -28.f) == LoudnessNormalizer::kMaxGain);
    }
 
    SUBCASE("no gain before enough was measured")
@@ -664,6 +702,147 @@ TEST_CASE("Loudness normalizer sessions")
          normalizer.SetMeasuring(true);
       }
 
+      SUBCASE("a level known beforehand: a loud lane is turned down from its first sound, then learns")
+      {
+         const std::filesystem::path file = MeasureFile("known.loudness.ini"s);
+         // The catalog says -16 LUFS for this rom, the game plays it at -20 (the rom of these tests, 20 dB louder)
+         normalizer.SetKnownLevels({ { "PinMAME"s, -16.f, FromDecibels(-10.f) } });
+         normalizer.BeginSession(file, -28.f);
+         vector<float> mix = play(1.f, 10.f, 1.f);
+         CHECK(mix[24] != 0.f);
+         CHECK(mix[24] == doctest::Approx(romFrames[24] * 10.f * FromDecibels(-12.f) + soundFrames[24]).epsilon(0.001)); // The other lane has no known level: as it is
+         normalizer.UpdateLearning();
+         LoudnessNormalizer::LaneReport known = lane(normalizer.GetReport(), "PinMAME"s);
+         CHECK(known.learning);
+         CHECK(known.known);
+         CHECK(known.gain == doctest::Approx(FromDecibels(-12.f)).epsilon(0.001));
+         CHECK(!lane(normalizer.GetReport(), "Playfield"s).known);
+         // Until enough of it was heard...
+         for (int i = 0; i < 27; i++)
+         {
+            mix = play(1.f, 10.f, 0.f);
+            normalizer.UpdateLearning();
+         }
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).known);
+         CHECK(mix[47964 * 2] == doctest::Approx(romFrames[47964 * 2] * 10.f * FromDecibels(-12.f)).epsilon(0.001));
+         // ...then it moves to the gain of what was measured, 1 dB a second
+         for (int i = 0; i < 3; i++)
+         {
+            play(1.f, 10.f, 0.f);
+            normalizer.UpdateLearning();
+         }
+         known = lane(normalizer.GetReport(), "PinMAME"s);
+         CHECK(!known.known);
+         CHECK(known.learning);
+         CHECK(known.gain == doctest::Approx(FromDecibels(-8.f)).epsilon(0.01));
+         for (int i = 0; i < 6; i++)
+         {
+            mix = play(1.f, 10.f, 0.f);
+            normalizer.UpdateLearning();
+         }
+         CHECK(mix[47964 * 2] == doctest::Approx(romFrames[47964 * 2] * 10.f * FromDecibels(-8.f)).epsilon(0.01));
+         // Measurements forgotten: back to the known level, at once
+         normalizer.ResetMeasurements();
+         mix = play(1.f, 10.f, 0.f);
+         CHECK(mix[4824] == doctest::Approx(romFrames[4824] * 10.f * FromDecibels(-12.f)).epsilon(0.001));
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).known);
+         // The game ends (no level known anymore) before enough was heard again: nothing is kept of the known level
+         normalizer.SetKnownLevels({});
+         CHECK(!lane(normalizer.GetReport(), "PinMAME"s).known);
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).gain == 1.f);
+         normalizer.EndSession();
+      }
+
+      SUBCASE("a level known beforehand only turns a lane down: its game may have been turned up since")
+      {
+         const std::filesystem::path file = MeasureFile("known-quiet.loudness.ini"s);
+         // The catalog says -46 LUFS: 18 dB to add, if the game still plays at its factory volume. Nothing says so
+         normalizer.SetKnownLevels({ { "PinMAME"s, -46.f, FromDecibels(-46.f) } });
+         normalizer.BeginSession(file, -28.f);
+         vector<float> mix = play(1.f, 1.f, 0.f);
+         CHECK(mix[4824] == romFrames[4824]);
+         normalizer.UpdateLearning();
+         CHECK(!lane(normalizer.GetReport(), "PinMAME"s).known);
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).gain == 1.f);
+         // It learns as a lane nothing is known about
+         for (int i = 0; i < 30; i++)
+         {
+            play(1.f, 1.f, 0.f);
+            normalizer.UpdateLearning();
+         }
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).gain == doctest::Approx(FromDecibels(12.f)).epsilon(0.01));
+         normalizer.EndSession();
+         normalizer.SetKnownLevels({});
+      }
+
+      SUBCASE("a level known beforehand comes after the session began (the game starts), and never replaces a measurement")
+      {
+         const std::filesystem::path file = MeasureFile("known-late.loudness.ini"s);
+         normalizer.BeginSession(file, -28.f);
+         vector<float> mix = play(1.f, 10.f, 0.f);
+         CHECK(mix[4824] == romFrames[4824] * 10.f);
+         normalizer.SetKnownLevels({ { "PinMAME"s, -16.f, FromDecibels(-10.f) }, { "Nobody"s, -20.f, 1.f } });
+         mix = play(1.f, 10.f, 0.f);
+         CHECK(mix[4824] == doctest::Approx(romFrames[4824] * 10.f * FromDecibels(-12.f)).epsilon(0.001)); // 50 ms later
+         // Its peak limits the gain as a measured one does
+         normalizer.SetKnownLevels({ { "PinMAME"s, -16.f, FromDecibels(20.f) } });
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).gain == doctest::Approx(FromDecibels(-21.f)).epsilon(0.001));
+         play(60.f, 10.f, 0.f);
+         normalizer.EndSession();
+         // The table was measured: the known level is of no use anymore
+         normalizer.SetKnownLevels({ { "PinMAME"s, -16.f, FromDecibels(-10.f) } });
+         normalizer.BeginSession(file, -28.f);
+         const LoudnessNormalizer::LaneReport measured = lane(normalizer.GetReport(), "PinMAME"s);
+         CHECK(!measured.known);
+         CHECK(!measured.learning);
+         CHECK(measured.gain == doctest::Approx(FromDecibels(-8.f)).epsilon(0.01));
+         normalizer.EndSession();
+         normalizer.SetKnownLevels({});
+      }
+
+      SUBCASE("past 30 minutes of sound, the older games fade as new ones come")
+      {
+         const std::filesystem::path file = MeasureFile("fading.loudness.ini"s);
+         {
+            // 30 minutes at -40 LUFS (bin 300), in the file of a version that kept one peak for all the games
+            std::ofstream out(file);
+            out << "[Loudness]\nVersion = 1\n[PinMAME]\nPeak = 0.010000\nBlocks = 300:18000\n";
+         }
+         normalizer.BeginSession(file, -28.f);
+         LoudnessNormalizer::LaneReport report = lane(normalizer.GetReport(), "PinMAME"s);
+         CHECK(report.totalSeconds == doctest::Approx(LoudnessNormalizer::kMemorySeconds));
+         CHECK(report.gain == doctest::Approx(FromDecibels(12.05f)).epsilon(0.01)); // The middle of the bin
+         // The game now plays it 12 dB louder (its volume was changed in its menu)
+         play(60.f, 4.f, 0.f);
+         normalizer.EndSession();
+         normalizer.BeginSession(file, -28.f);
+         report = lane(normalizer.GetReport(), "PinMAME"s);
+         // The minute just played took the place of a minute of the older games: 29 min at -40, 1 min at -28
+         CHECK(report.totalSeconds == doctest::Approx(LoudnessNormalizer::kMemorySeconds).epsilon(0.001));
+         CHECK(report.totalLoudness == doctest::Approx(-38.2f).epsilon(0.15 / 38.));
+         CHECK(report.totalPeak == doctest::Approx(FromDecibels(-28.f)).epsilon(0.001));
+         normalizer.EndSession();
+      }
+
+      SUBCASE("the peak of a game is forgotten once the games after it fill the memory")
+      {
+         const std::filesystem::path file = MeasureFile("fading-peak.loudness.ini"s);
+         {
+            // A game of 1 minute with a loud accident, then 30 minutes of games without
+            std::ofstream out(file);
+            out << "[Loudness]\nVersion = 1\n[PinMAME]\nPeak = 0.500000\nPeaks = 0.500000:60.0 0.010000:1800.0\nBlocks = 300:18000\n";
+         }
+         normalizer.BeginSession(file, -28.f);
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).gain == doctest::Approx(FromDecibels(-1.f) / 0.5f).epsilon(0.001)); // Held by the accident
+         play(60.f, 1.f, 0.f);
+         normalizer.EndSession();
+         normalizer.BeginSession(file, -28.f);
+         const LoudnessNormalizer::LaneReport report = lane(normalizer.GetReport(), "PinMAME"s);
+         CHECK(report.totalPeak == doctest::Approx(0.01f).epsilon(0.001));
+         CHECK(report.gain == doctest::Approx(FromDecibels(12.f)).epsilon(0.01));
+         normalizer.EndSession();
+      }
+
       SUBCASE("a damaged file is a table never measured")
       {
          const std::filesystem::path file = MeasureFile("damaged.loudness.ini"s);
@@ -683,6 +862,22 @@ TEST_CASE("Loudness normalizer sessions")
    ma_node_uninit(&rom.node, nullptr);
    ma_node_uninit(&sounds.node, nullptr);
    ma_engine_uninit(&engine);
+}
+
+TEST_CASE("Loudness catalog of the ROMs")
+{
+   const std::optional<RomLoudness> afm = FindRomLoudness("afm_113b"sv);
+   REQUIRE(afm.has_value());
+   CHECK(afm->loudness == doctest::Approx(-40.3f));
+   CHECK(afm->peak == doctest::Approx(FromDecibels(-22.1f)).epsilon(0.001));
+   // Any case, as a table may write it
+   REQUIRE(FindRomLoudness("AFM_113b"sv).has_value());
+   CHECK(FindRomLoudness("AFM_113b"sv)->loudness == afm->loudness);
+   // The first and the last of the list, and what is not in it
+   CHECK(FindRomLoudness("aar_101"sv).has_value());
+   CHECK(!FindRomLoudness("afm_113"sv.substr(0, 3)).has_value());
+   CHECK(!FindRomLoudness(""sv).has_value());
+   CHECK(!FindRomLoudness("zzzzzzzz"sv).has_value());
 }
 
 // What the processing itself adds to a source, measured against the exact result computed in double precision.

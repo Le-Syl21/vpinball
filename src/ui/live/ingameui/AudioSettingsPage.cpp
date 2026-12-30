@@ -132,7 +132,9 @@ void AudioSettingsPage::BuildPage()
       {
          const string duration = lane.totalSeconds < 120.f ? std::format("{:.0f} s", lane.totalSeconds) : std::format("{:.0f} min", lane.totalSeconds / 60.f);
          AddItem(std::make_unique<InGameUIItem>(InGameUIItem::LabelType::Info,
-            lane.totalSeconds < VPX::LoudnessNormalizer::kMinGatedSeconds
+            lane.known
+               ? std::format("{}: turned down {:.1f} dB from the level known for this game, until {:.0f} s of it were measured", lane.id, -20.f * log10f(lane.gain), VPX::LoudnessNormalizer::kMinGatedSeconds)
+               : lane.totalSeconds < VPX::LoudnessNormalizer::kMinGatedSeconds
                ? std::format("{}: {:.1f} LUFS over {}, no gain before {:.0f} s were measured", lane.id, lane.totalLoudness, duration, VPX::LoudnessNormalizer::kMinGatedSeconds)
                : lane.learning
                ? std::format("{}: {:.1f} LUFS over {}, learning: its gain is moving to {:+.1f} dB", lane.id, lane.totalLoudness, duration, 20.f * log10f(lane.gain))

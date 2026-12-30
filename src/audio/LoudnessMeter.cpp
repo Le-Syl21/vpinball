@@ -36,6 +36,28 @@ void LoudnessHistogram::Add(const LoudnessHistogram& other)
    m_gatedBlocks += other.m_gatedBlocks;
 }
 
+void LoudnessHistogram::Scale(const double factor)
+{
+   if (!(factor < 1.))
+      return;
+   if (!(factor > 0.))
+   {
+      Clear();
+      return;
+   }
+   double carry = 0.; // -0.5 to 0.5
+   m_gatedBlocks = 0;
+   for (int i = 0; i < kBinCount; i++)
+      if (m_counts[i])
+      {
+         const double scaled = m_counts[i] * factor + carry;
+         const double count = floor(scaled + 0.5);
+         carry = scaled - count;
+         m_counts[i] = static_cast<uint32_t>(count);
+         m_gatedBlocks += m_counts[i];
+      }
+}
+
 void LoudnessHistogram::Clear()
 {
    m_counts.fill(0);
