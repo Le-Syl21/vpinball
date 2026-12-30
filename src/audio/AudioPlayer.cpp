@@ -497,6 +497,12 @@ void AudioPlayer::BeginLoudnessSession(const std::filesystem::path& measureFile,
       }
 }
 
+void AudioPlayer::ClearKnownLoudness()
+{
+   if (m_loudnessNormalizer)
+      m_loudnessNormalizer->SetKnownLevels({});
+}
+
 void AudioPlayer::EndLoudnessSession()
 {
    if (!IsLoudnessActive())

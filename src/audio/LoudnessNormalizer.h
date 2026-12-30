@@ -94,7 +94,8 @@ public:
       float loudness;
       float peak;
    };
-   // Replaces the ones set before. They are kept from session to session, until they are replaced
+   // Replaces the ones set before. They are kept from session to session, until they are replaced: the host sets them
+   // when a game starts, and clears them when its table is closed (not when the game stops, while its sound ends)
    void SetKnownLevels(const std::vector<KnownLevel>& levels);
 
    // Linear gain bringing a lane to the target

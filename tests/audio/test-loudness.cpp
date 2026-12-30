@@ -746,8 +746,18 @@ TEST_CASE("Loudness normalizer sessions")
          mix = play(1.f, 10.f, 0.f);
          CHECK(mix[4824] == doctest::Approx(romFrames[4824] * 10.f * FromDecibels(-12.f)).epsilon(0.001));
          CHECK(lane(normalizer.GetReport(), "PinMAME"s).known);
-         // The game ends (no level known anymore) before enough was heard again: nothing is kept of the known level
+         // A setting changed during the game ends the session and begins another one: the known level is still there
+         normalizer.EndSession();
+         normalizer.BeginSession(file, -28.f);
+         mix = play(1.f, 10.f, 0.f);
+         CHECK(mix[4824] == doctest::Approx(romFrames[4824] * 10.f * FromDecibels(-12.f)).epsilon(0.001));
+         CHECK(lane(normalizer.GetReport(), "PinMAME"s).known);
+         // The table is closed before enough was heard again: nothing is kept of the known level for the next one
+         normalizer.EndSession();
          normalizer.SetKnownLevels({});
+         normalizer.BeginSession(file, -28.f);
+         mix = play(1.f, 10.f, 0.f);
+         CHECK(mix[4824] == romFrames[4824] * 10.f);
          CHECK(!lane(normalizer.GetReport(), "PinMAME"s).known);
          CHECK(lane(normalizer.GetReport(), "PinMAME"s).gain == 1.f);
          normalizer.EndSession();
