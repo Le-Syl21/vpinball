@@ -51,6 +51,10 @@ figure { margin: 22px 0 22px; }
 .plate svg.nw { display: none; min-width: 0; }
 @media (max-width: 620px) { .plate svg.wd { display: none; } .plate svg.nw { display: block; } }
 figcaption { font-size: 0.88rem; color: var(--muted); margin-top: 8px; max-width: 40rem; }
+.listen { display: flex; flex-wrap: wrap; gap: 14px 28px; margin: 0 0 14px; max-width: 40rem; }
+.listen figure { margin: 0; flex: 1 1 16rem; min-width: 0; }
+.listen figcaption { margin: 0 0 6px; }
+.listen audio { display: block; width: 100%; }
 .tablewrap { overflow-x: auto; max-width: 40rem; margin: 0 0 14px; }
 .tfilter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 0.95rem; }
 .tfilter[hidden], #tfig[hidden] { display: none; }
@@ -1389,7 +1393,9 @@ Blocks = 101:1 178:1 203:1 204:1 217:2 219:1 …</code></pre>
 <p>Some sound boards have a volume of their own, which the game sets, and apply it before their 16-bit output: Williams DCS, Pinball 2000, and the Sega and Stern Whitestar boards. At a quiet setting, little of the 16 bits is used. Apollo 13 leaves the factory at level 3 of 31: its sounds peak at about 150 of 32,768. What the cut to 16 bits drops is then close to the sound, and Loudness turns both up together.</p>
 <p>With Loudness on, the PinMAME plugin does it another way: it gives the board its loudest volume that does not clip, whatever the game asks for, and brings the sound back to the volume the game asked for, with more precision than the board has. The level does not change, and the volume set in the game works as usual: only the noise goes down. There is nothing to set: it comes with Loudness, from the first game. Without Loudness, the game plays as it always did.</p>
 <div class="tablewrap"><table><thead><tr><th>Apollo 13 (Sega 1995)</th><th>Factory volume</th><th>Loudest volume</th></tr></thead><tbody><tr><td>Peak of its first fifteen sounds, of 32,768</td><td>98 to 262</td><td>3,805 to 11,392</td></tr><tr><td>Different sample values in sound <code>1E</code></td><td>155</td><td>4,718</td></tr><tr><td>What the cut to 16 bits drops, under the sound</td><td>35 dB</td><td>68 dB</td></tr></tbody></table></div>
-<p>These figures come from PinMAME alone, run by rom2altsound; the last line is counted inside its emulation of the sound chip. On two recordings of sound <code>1E</code>, the difference is small and is heard at a high volume.</p>
+<p>These figures come from PinMAME alone, run by rom2altsound; the last line is counted inside its emulation of the sound chip.</p>
+<p>Listen to sound <code>1E</code> recorded both ways, at the same level. The difference is small and is heard at a high volume.</p>
+<div class="listen"><figure><figcaption>Factory volume, then turned up by 32.6 dB</figcaption><audio controls preload="none"><source src="samples/apollo13-1E-factory-volume-raised.flac" type="audio/flac"><source src="samples/apollo13-1E-factory-volume-raised.wav" type="audio/wav"></audio></figure><figure><figcaption>Loudest volume, as recorded</figcaption><audio controls preload="none"><source src="samples/apollo13-1E-loudest-volume.flac" type="audio/flac"><source src="samples/apollo13-1E-loudest-volume.wav" type="audio/wav"></audio></figure></div>
 <p>Today this is done on Williams DCS and Pinball 2000 boards, whose volume steps follow a known rule. The level does not move: 14 sounds of 15 came out within 0.1 dB of their level at the game's own volume, and one 0.3 dB under (Attack from Mars, Star Trek: The Next Generation, Corvette, Revenge from Mars); in games played on a cabinet and on a Mac, the ROM of Attack from Mars and of Medieval Madness measured the same both ways, within 0.6 dB from one game to the next. The noise goes down: on three sounds of Attack from Mars at its factory volume, what the board's rounding adds was 45 to 52 dB under the sound at the game's own volume, and 66 to 68 dB under this way, which is as far as this measurement sees.</p>
 <figure><div class="plate"><svg class="fit" viewBox="0 0 330 194" role="img" aria-label="Attack from Mars at its factory volume, three of its sounds, one grey mark each. The sound plays at the same level both ways. The noise of the board's rounding is 16 to 23 dB lower with the board at its loudest volume, or more: this is as far as the measurement sees.">
 <text class="ts tm" x="0" y="12">Level against the sound, in dB</text>
