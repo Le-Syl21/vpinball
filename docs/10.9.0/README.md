@@ -16,8 +16,8 @@
   stereo.
 - **[Audio](audio_eng.md)** — devices, speaker modes, the per-source gain.
 - **[Loudness](loudness_eng.html)** — every table at the same level. Prototype,
-  only in the `loudness` branch of this fork. GitHub shows the source of an HTML
-  file: open it from a checkout to read it.
+  only in this fork and its builds, off by default. GitHub shows the source of an
+  HTML file: read it [on the fork's site](https://le-syl21.github.io/vpinball/loudness_eng.html).
 - **[AltSound packs](altsound_eng.md)** — the `new_sound_commands` key and how to
   tell which command stream a pack was made for.
 - **[Plugins](plugins_eng.md)** — one section per plugin, and where their keys
@@ -42,8 +42,9 @@
 - **[Audio](audio_fra.md)** — périphériques, modes d'enceintes, le gain par
   source.
 - **[Loudness](loudness_fra.html)** — toutes les tables au même niveau.
-  Prototype, uniquement dans la branche `loudness` de ce fork. GitHub affiche la
-  source d'un fichier HTML : ouvrez-le depuis une copie du dépôt pour le lire.
+  Prototype, uniquement dans ce fork et ses versions compilées, éteint par
+  défaut. GitHub affiche la source d'un fichier HTML : lisez-le
+  [sur le site du fork](https://le-syl21.github.io/vpinball/loudness_fra.html).
 - **[Packs AltSound](altsound_fra.md)** — la clé `new_sound_commands` et comment
   savoir pour quel flux de commandes un pack est fait.
 - **[Plugins](plugins_fra.md)** — une section par plugin, et d'où viennent
