@@ -100,7 +100,7 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <p class="note"><strong>Prototype.</strong> Loudness is only in the <a href="https://github.com/Le-Syl21/vpinball/tree/loudness">Le-Syl21/vpinball</a> fork and in <a href="https://github.com/Le-Syl21/vpinball/releases">its builds</a>, where it is off until you turn it on. It is not in VPX 10.9.0. It has been tried on macOS in stereo and on a Linux cabinet with 7.1 sound, by measurement only: nobody has listened to it yet, and how fast a table comes to its level during its first game is still to be set by ear.</p>
 
 <h2 id="change">What it changes</h2>
-<p>33 tables were played twice by a robot, with a target of −28 LUFS: seven of them for 4 min 30 each time, with every kind of source, the others for 2 minutes during a sweep of a cabinet's collection that is still going on. Each mark below is one audio source of one table: a ring where it played, a dot where it plays with Loudness.</p>
+<p>34 tables were played twice by a robot, with a target of −28 LUFS: seven of them for 4 min 30 each time, with every kind of source, the others for 2 minutes during a sweep of a cabinet's collection that is still going on. Each mark below is one audio source of one table: a ring where it played, a dot where it plays with Loudness.</p>
 <figure><div class="plate"><svg class="wd" viewBox="0 0 760 582" role="img" aria-label="What it changes">
 <text class="t tb" x="0" y="18">ROMs, PuP packs, P-ROC games</text>
 <text class="ts tm" x="736" y="18" text-anchor="end">34 sources, 44.7 LU apart, then 3.0</text>
@@ -186,10 +186,11 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <text class="ts tm" x="617.3" y="250" text-anchor="middle">−10</text>
 <text class="ts tm" x="736" y="250" text-anchor="middle">0</text>
 <text class="t tb" x="0" y="282">Mechanical sounds of the table</text>
-<text class="ts tm" x="736" y="282" text-anchor="end">33 sources, 13.6 LU apart, then 5.5</text>
+<text class="ts tm" x="736" y="282" text-anchor="end">34 sources, 13.6 LU apart, then 5.5</text>
 <text class="ts tm" x="24" y="306">as the tables play</text>
 <line class="axis" x1="24" y1="355.4" x2="736" y2="355.4"/>
 <circle class="ring down" cx="432.2" cy="350" r="2.8"/>
+<circle class="ring down" cx="434.6" cy="342" r="2.8"/>
 <circle class="ring down" cx="457.1" cy="350" r="2.8"/>
 <circle class="ring down" cx="461.9" cy="342" r="2.8"/>
 <circle class="ring down" cx="472.6" cy="350" r="2.8"/>
@@ -225,6 +226,7 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <text class="ts tm" x="24" y="376">with Loudness</text>
 <line class="axis" x1="24" y1="529.4" x2="736" y2="529.4"/>
 <circle class="dot down" cx="371.7" cy="524" r="3.4"/>
+<circle class="dot down" cx="371.7" cy="516" r="3.4"/>
 <circle class="dot down" cx="389.5" cy="524" r="3.4"/>
 <circle class="dot down" cx="390.7" cy="516" r="3.4"/>
 <circle class="dot down" cx="393.1" cy="508" r="3.4"/>
@@ -355,10 +357,11 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <text class="ts tm" x="292" y="294.3" text-anchor="middle">−10</text>
 <text class="ts tm" x="348" y="294.3" text-anchor="end">0</text>
 <text class="t tb" x="0" y="326.3">Mechanical sounds of the table</text>
-<text class="ts tm" x="0" y="343.3">33 sources, 13.6 LU apart, then 5.5</text>
+<text class="ts tm" x="0" y="343.3">34 sources, 13.6 LU apart, then 5.5</text>
 <text class="ts tm" x="12" y="367.3">as the tables play</text>
 <line class="axis" x1="12" y1="422.5" x2="348" y2="422.5"/>
 <circle class="ring down" cx="204.6" cy="417.8" r="2.1"/>
+<circle class="ring down" cx="205.8" cy="411.1" r="2.1"/>
 <circle class="ring down" cx="216.4" cy="417.8" r="2.1"/>
 <circle class="ring down" cx="218.6" cy="411.1" r="2.1"/>
 <circle class="ring down" cx="223.7" cy="417.8" r="2.1"/>
@@ -394,6 +397,7 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <text class="ts tm" x="12" y="443.8">with Loudness</text>
 <line class="axis" x1="12" y1="598.6" x2="348" y2="598.6"/>
 <circle class="dot down" cx="176.1" cy="593.8" r="2.7"/>
+<circle class="dot down" cx="176.1" cy="587.2" r="2.7"/>
 <circle class="dot down" cx="184.5" cy="593.8" r="2.7"/>
 <circle class="dot down" cx="185" cy="587.2" r="2.7"/>
 <circle class="dot down" cx="186.2" cy="580.6" r="2.7"/>
@@ -439,8 +443,8 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <circle class="dot nt" cx="178" cy="639.8" r="4.5"/><text class="ts tm" x="190" y="643.8">with Loudness</text>
 <circle class="dot up" cx="8" cy="657.8" r="4.5"/><text class="ts tm" x="20" y="661.8">turned up</text>
 <circle class="dot down" cx="178" cy="657.8" r="4.5"/><text class="ts tm" x="190" y="661.8">turned down</text>
-</svg></div><figcaption>Each mark is one sound source of one table, 33 tables in all. Levels in LUFS, measured by VPX with a ball in play. Further right is louder, and 1 LU is 1 dB. <a href="#tables">The tables, one by one</a>.</figcaption></figure>
-<p>Between the ROMs, PuP packs and P-ROC games, the gap went from 44.7 LU to 3.0 LU, and 34 of the 34 are within 2 LU of the target. Between the mechanical sounds of the tables, from 13.6 LU to 5.5 LU, with 31 of the 33 within 2 LU. What is left is what changes from one short game to the next on the same table.</p>
+</svg></div><figcaption>Each mark is one sound source of one table, 34 tables in all. Levels in LUFS, measured by VPX with a ball in play. Further right is louder, and 1 LU is 1 dB. <a href="#tables">The tables, one by one</a>.</figcaption></figure>
+<p>Between the ROMs, PuP packs and P-ROC games, the gap went from 44.7 LU to 3.0 LU, and 34 of the 34 are within 2 LU of the target. Between the mechanical sounds of the tables, from 13.6 LU to 5.5 LU, with 31 of the 34 within 2 LU. What is left is what changes from one short game to the next on the same table.</p>
 
 <h2 id="rules">Two rules</h2>
 <h3>One gain per source</h3>
@@ -635,7 +639,7 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <text class="ts tm" x="730" y="304" text-anchor="middle">140 ms</text>
 </svg></div><figcaption>Computed with the limiter of the prototype. It sees a peak 2 ms ahead, which delays the output by 2 ms, and takes about 80 ms to let go.</figcaption></figure>
 <p>It is a safety net. Without any gain, the playfield output passed full scale on each of the seven tables (Batman: +8.1 dBFS, 22,907 samples). With the gains of Loudness it did not, and the limiter stayed idle, apart from 0.05 % of one game where it took off less than 0.1 dB.</p>
-<p>In the sweep of the cabinet, the mechanical sounds alone went over full scale on 17 of 26 tables, by up to 10.1 dB, with the main volume at 100 %. That is how these tables are made, with Loudness or without it.</p>
+<p>In the sweep of the cabinet, the mechanical sounds alone went over full scale on 18 of 27 tables, by up to 10.1 dB, with the main volume at 100 %. That is how these tables are made, with Loudness or without it.</p>
 
 <h2 id="settings">Settings</h2>
 <p>In the ini file:</p>
@@ -735,24 +739,24 @@ Blocks = 101:1 178:1 203:1 204:1 217:2 219:1 …</code></pre>
 
 <h2 id="tables">The tables measured, one by one</h2>
 <p>The same measurements, one line per source, from the quietest to the loudest. The ring is the level of the first game, when nothing was known about the table. The dot is the level of the second game, played with the gains the first game gave.</p>
-<figure><div class="plate"><svg class="wd" viewBox="0 0 760 1177" role="img" aria-label="The tables measured, one by one">
-<line class="grid" x1="300" y1="38" x2="300" y2="1133"/>
+<figure><div class="plate"><svg class="wd" viewBox="0 0 760 1192" role="img" aria-label="The tables measured, one by one">
+<line class="grid" x1="300" y1="38" x2="300" y2="1148"/>
 <text class="ts tm" x="300" y="32" text-anchor="middle">−60</text>
-<line class="grid" x1="373.3" y1="38" x2="373.3" y2="1133"/>
+<line class="grid" x1="373.3" y1="38" x2="373.3" y2="1148"/>
 <text class="ts tm" x="373.3" y="32" text-anchor="middle">−50</text>
-<line class="grid" x1="446.7" y1="38" x2="446.7" y2="1133"/>
+<line class="grid" x1="446.7" y1="38" x2="446.7" y2="1148"/>
 <text class="ts tm" x="446.7" y="32" text-anchor="middle">−40</text>
-<line class="grid" x1="520" y1="38" x2="520" y2="1133"/>
+<line class="grid" x1="520" y1="38" x2="520" y2="1148"/>
 <text class="ts tm" x="520" y="32" text-anchor="middle">−30</text>
-<line class="grid" x1="593.3" y1="38" x2="593.3" y2="1133"/>
+<line class="grid" x1="593.3" y1="38" x2="593.3" y2="1148"/>
 <text class="ts tm" x="593.3" y="32" text-anchor="middle">−20</text>
-<line class="grid" x1="666.7" y1="38" x2="666.7" y2="1133"/>
+<line class="grid" x1="666.7" y1="38" x2="666.7" y2="1148"/>
 <text class="ts tm" x="666.7" y="32" text-anchor="middle">−10</text>
-<line class="grid" x1="740" y1="38" x2="740" y2="1133"/>
+<line class="grid" x1="740" y1="38" x2="740" y2="1148"/>
 <text class="ts tm" x="740" y="32" text-anchor="middle">0</text>
 <text class="ts tm" x="300" y="14">← quieter</text>
 <text class="ts tm" x="740" y="14" text-anchor="end">louder →</text>
-<line class="target" x1="534.7" y1="38" x2="534.7" y2="1133"/>
+<line class="target" x1="534.7" y1="38" x2="534.7" y2="1148"/>
 <text class="ts ta" x="534.7" y="14" text-anchor="middle">target −28</text>
 <rect class="plain" x="0" y="50" width="760" height="28"/>
 <text class="t tb" x="0" y="66">ROMs, PuP packs, P-ROC games</text>
@@ -895,160 +899,164 @@ Blocks = 101:1 178:1 203:1 204:1 217:2 219:1 …</code></pre>
 <circle class="dot down" cx="533.9" cy="582.5" r="3.4"/>
 <rect class="plain" x="0" y="608" width="760" height="28"/>
 <text class="t tb" x="0" y="624">Mechanical sounds of the table</text>
-<text class="ts tm" x="740" y="624" text-anchor="end">33 sources, 13.6 LU apart, then 5.5</text>
+<text class="ts tm" x="740" y="624" text-anchor="end">34 sources, 13.6 LU apart, then 5.5</text>
 <text class="tl" x="0" y="649.5">Batman Forever (Sega 1995)</text>
 <circle class="ring down" cx="552.3" cy="645.5" r="3.4"/>
 <circle class="dot down" cx="547.9" cy="645.5" r="3.4"/>
-<text class="tl" x="0" y="664.5">Indiana Jones (Stern 2008)</text>
-<line class="move down" x1="563.3" y1="660.5" x2="531" y2="660.5"/>
-<circle class="ring down" cx="567.7" cy="660.5" r="3.4"/>
-<circle class="dot down" cx="531" cy="660.5" r="3.4"/>
-<text class="tl" x="0" y="679.5">Naruto Pinball (Original 2024)</text>
-<line class="move down" x1="566.2" y1="675.5" x2="545.7" y2="675.5"/>
-<circle class="ring down" cx="570.6" cy="675.5" r="3.4"/>
-<circle class="dot down" cx="545.7" cy="675.5" r="3.4"/>
-<text class="tl" x="0" y="694.5">Radical! (Bally 1990)</text>
-<line class="move down" x1="572.8" y1="690.5" x2="531.7" y2="690.5"/>
-<circle class="ring down" cx="577.2" cy="690.5" r="3.4"/>
-<circle class="dot down" cx="531.7" cy="690.5" r="3.4"/>
-<text class="tl" x="0" y="709.5">Rock Encore (Gottlieb 1986)</text>
-<line class="move down" x1="575" y1="705.5" x2="536.1" y2="705.5"/>
-<circle class="ring down" cx="579.4" cy="705.5" r="3.4"/>
-<circle class="dot down" cx="536.1" cy="705.5" r="3.4"/>
-<text class="tl" x="0" y="724.5">Super Orbit (Gottlieb 1983)</text>
-<line class="move down" x1="575" y1="720.5" x2="534.7" y2="720.5"/>
+<text class="tl" x="0" y="664.5">Atlantis (LTD do Brasil 1978)</text>
+<line class="move down" x1="549.3" y1="660.5" x2="514.9" y2="660.5"/>
+<circle class="ring down" cx="553.7" cy="660.5" r="3.4"/>
+<circle class="dot down" cx="514.9" cy="660.5" r="3.4"/>
+<text class="tl" x="0" y="679.5">Indiana Jones (Stern 2008)</text>
+<line class="move down" x1="563.3" y1="675.5" x2="531" y2="675.5"/>
+<circle class="ring down" cx="567.7" cy="675.5" r="3.4"/>
+<circle class="dot down" cx="531" cy="675.5" r="3.4"/>
+<text class="tl" x="0" y="694.5">Naruto Pinball (Original 2024)</text>
+<line class="move down" x1="566.2" y1="690.5" x2="545.7" y2="690.5"/>
+<circle class="ring down" cx="570.6" cy="690.5" r="3.4"/>
+<circle class="dot down" cx="545.7" cy="690.5" r="3.4"/>
+<text class="tl" x="0" y="709.5">Radical! (Bally 1990)</text>
+<line class="move down" x1="572.8" y1="705.5" x2="531.7" y2="705.5"/>
+<circle class="ring down" cx="577.2" cy="705.5" r="3.4"/>
+<circle class="dot down" cx="531.7" cy="705.5" r="3.4"/>
+<text class="tl" x="0" y="724.5">Rock Encore (Gottlieb 1986)</text>
+<line class="move down" x1="575" y1="720.5" x2="536.1" y2="720.5"/>
 <circle class="ring down" cx="579.4" cy="720.5" r="3.4"/>
-<circle class="dot down" cx="534.7" cy="720.5" r="3.4"/>
-<text class="tl" x="0" y="739.5">Speakeasy (Bally 1982)</text>
-<line class="move down" x1="575.7" y1="735.5" x2="514.9" y2="735.5"/>
-<circle class="ring down" cx="580.1" cy="735.5" r="3.4"/>
-<circle class="dot down" cx="514.9" cy="735.5" r="3.4"/>
-<text class="tl" x="0" y="754.5">Apollo 13 (Sega 1995)</text>
-<line class="move down" x1="580.1" y1="750.5" x2="555.2" y2="750.5"/>
-<circle class="ring down" cx="584.5" cy="750.5" r="3.4"/>
-<circle class="dot down" cx="555.2" cy="750.5" r="3.4"/>
-<text class="tl" x="0" y="769.5">Mary Shelley's Frankenstein (Sega 1995)</text>
-<line class="move down" x1="580.9" y1="765.5" x2="536.1" y2="765.5"/>
-<circle class="ring down" cx="585.3" cy="765.5" r="3.4"/>
-<circle class="dot down" cx="536.1" cy="765.5" r="3.4"/>
-<text class="tl" x="0" y="784.5">V.1 (IDSA 1986)</text>
-<line class="move down" x1="580.9" y1="780.5" x2="531.7" y2="780.5"/>
+<circle class="dot down" cx="536.1" cy="720.5" r="3.4"/>
+<text class="tl" x="0" y="739.5">Super Orbit (Gottlieb 1983)</text>
+<line class="move down" x1="575" y1="735.5" x2="534.7" y2="735.5"/>
+<circle class="ring down" cx="579.4" cy="735.5" r="3.4"/>
+<circle class="dot down" cx="534.7" cy="735.5" r="3.4"/>
+<text class="tl" x="0" y="754.5">Speakeasy (Bally 1982)</text>
+<line class="move down" x1="575.7" y1="750.5" x2="514.9" y2="750.5"/>
+<circle class="ring down" cx="580.1" cy="750.5" r="3.4"/>
+<circle class="dot down" cx="514.9" cy="750.5" r="3.4"/>
+<text class="tl" x="0" y="769.5">Apollo 13 (Sega 1995)</text>
+<line class="move down" x1="580.1" y1="765.5" x2="555.2" y2="765.5"/>
+<circle class="ring down" cx="584.5" cy="765.5" r="3.4"/>
+<circle class="dot down" cx="555.2" cy="765.5" r="3.4"/>
+<text class="tl" x="0" y="784.5">Mary Shelley's Frankenstein (Sega 1995)</text>
+<line class="move down" x1="580.9" y1="780.5" x2="536.1" y2="780.5"/>
 <circle class="ring down" cx="585.3" cy="780.5" r="3.4"/>
-<circle class="dot down" cx="531.7" cy="780.5" r="3.4"/>
-<text class="tl" x="0" y="799.5">JP's The Lord of the Rings (Stern 2003)</text>
-<line class="move down" x1="582.3" y1="795.5" x2="545.7" y2="795.5"/>
-<circle class="ring down" cx="586.7" cy="795.5" r="3.4"/>
-<circle class="dot down" cx="545.7" cy="795.5" r="3.4"/>
-<text class="tl" x="0" y="814.5">Andromeda (Game Plan 1985)</text>
-<line class="move down" x1="584.5" y1="810.5" x2="535.4" y2="810.5"/>
-<circle class="ring down" cx="588.9" cy="810.5" r="3.4"/>
-<circle class="dot down" cx="535.4" cy="810.5" r="3.4"/>
-<text class="tl" x="0" y="829.5">The Shadow (Bally 1994)</text>
-<line class="move down" x1="588.9" y1="825.5" x2="533.9" y2="825.5"/>
-<circle class="ring down" cx="593.3" cy="825.5" r="3.4"/>
-<circle class="dot down" cx="533.9" cy="825.5" r="3.4"/>
-<text class="tl" x="0" y="844.5">Hollywood Heat (Gottlieb 1986)</text>
-<line class="move down" x1="589.7" y1="840.5" x2="531.7" y2="840.5"/>
-<circle class="ring down" cx="594.1" cy="840.5" r="3.4"/>
-<circle class="dot down" cx="531.7" cy="840.5" r="3.4"/>
-<text class="tl" x="0" y="859.5">Flash Gordon (Bally 1981)</text>
-<line class="move down" x1="591.1" y1="855.5" x2="532.5" y2="855.5"/>
-<circle class="ring down" cx="595.5" cy="855.5" r="3.4"/>
-<circle class="dot down" cx="532.5" cy="855.5" r="3.4"/>
-<text class="tl" x="0" y="874.5">X-Men Wolverine LE (Stern 2012)</text>
-<line class="move down" x1="591.1" y1="870.5" x2="534.7" y2="870.5"/>
+<circle class="dot down" cx="536.1" cy="780.5" r="3.4"/>
+<text class="tl" x="0" y="799.5">V.1 (IDSA 1986)</text>
+<line class="move down" x1="580.9" y1="795.5" x2="531.7" y2="795.5"/>
+<circle class="ring down" cx="585.3" cy="795.5" r="3.4"/>
+<circle class="dot down" cx="531.7" cy="795.5" r="3.4"/>
+<text class="tl" x="0" y="814.5">JP's The Lord of the Rings (Stern 2003)</text>
+<line class="move down" x1="582.3" y1="810.5" x2="545.7" y2="810.5"/>
+<circle class="ring down" cx="586.7" cy="810.5" r="3.4"/>
+<circle class="dot down" cx="545.7" cy="810.5" r="3.4"/>
+<text class="tl" x="0" y="829.5">Andromeda (Game Plan 1985)</text>
+<line class="move down" x1="584.5" y1="825.5" x2="535.4" y2="825.5"/>
+<circle class="ring down" cx="588.9" cy="825.5" r="3.4"/>
+<circle class="dot down" cx="535.4" cy="825.5" r="3.4"/>
+<text class="tl" x="0" y="844.5">The Shadow (Bally 1994)</text>
+<line class="move down" x1="588.9" y1="840.5" x2="533.9" y2="840.5"/>
+<circle class="ring down" cx="593.3" cy="840.5" r="3.4"/>
+<circle class="dot down" cx="533.9" cy="840.5" r="3.4"/>
+<text class="tl" x="0" y="859.5">Hollywood Heat (Gottlieb 1986)</text>
+<line class="move down" x1="589.7" y1="855.5" x2="531.7" y2="855.5"/>
+<circle class="ring down" cx="594.1" cy="855.5" r="3.4"/>
+<circle class="dot down" cx="531.7" cy="855.5" r="3.4"/>
+<text class="tl" x="0" y="874.5">Flash Gordon (Bally 1981)</text>
+<line class="move down" x1="591.1" y1="870.5" x2="532.5" y2="870.5"/>
 <circle class="ring down" cx="595.5" cy="870.5" r="3.4"/>
-<circle class="dot down" cx="534.7" cy="870.5" r="3.4"/>
-<text class="tl" x="0" y="889.5">Road Kings (Williams 1986)</text>
-<line class="move down" x1="592.6" y1="885.5" x2="528.1" y2="885.5"/>
-<circle class="ring down" cx="597" cy="885.5" r="3.4"/>
-<circle class="dot down" cx="528.1" cy="885.5" r="3.4"/>
-<text class="tl" x="0" y="904.5">Safe Cracker (Bally 1996)</text>
-<line class="move down" x1="594.1" y1="900.5" x2="534.7" y2="900.5"/>
-<circle class="ring down" cx="598.5" cy="900.5" r="3.4"/>
-<circle class="dot down" cx="534.7" cy="900.5" r="3.4"/>
-<text class="tl" x="0" y="919.5">Dennis Lillee's Howzat! (Hankin 1980)</text>
-<line class="move down" x1="594.8" y1="915.5" x2="533.9" y2="915.5"/>
-<circle class="ring down" cx="599.2" cy="915.5" r="3.4"/>
-<circle class="dot down" cx="533.9" cy="915.5" r="3.4"/>
-<text class="tl" x="0" y="934.5">Medieval Madness (Williams 1997)</text>
-<line class="move down" x1="599.2" y1="930.5" x2="539.8" y2="930.5"/>
-<circle class="ring down" cx="603.6" cy="930.5" r="3.4"/>
-<circle class="dot down" cx="539.8" cy="930.5" r="3.4"/>
-<text class="tl" x="0" y="949.5">Cactus Canyon Continued (Original 2019)</text>
-<line class="move down" x1="602.1" y1="945.5" x2="529.5" y2="945.5"/>
-<circle class="ring down" cx="606.5" cy="945.5" r="3.4"/>
-<circle class="dot down" cx="529.5" cy="945.5" r="3.4"/>
-<text class="tl" x="0" y="964.5">Tales of the Arabian Nights (Williams 1996)</text>
-<line class="move down" x1="602.1" y1="960.5" x2="531.7" y2="960.5"/>
+<circle class="dot down" cx="532.5" cy="870.5" r="3.4"/>
+<text class="tl" x="0" y="889.5">X-Men Wolverine LE (Stern 2012)</text>
+<line class="move down" x1="591.1" y1="885.5" x2="534.7" y2="885.5"/>
+<circle class="ring down" cx="595.5" cy="885.5" r="3.4"/>
+<circle class="dot down" cx="534.7" cy="885.5" r="3.4"/>
+<text class="tl" x="0" y="904.5">Road Kings (Williams 1986)</text>
+<line class="move down" x1="592.6" y1="900.5" x2="528.1" y2="900.5"/>
+<circle class="ring down" cx="597" cy="900.5" r="3.4"/>
+<circle class="dot down" cx="528.1" cy="900.5" r="3.4"/>
+<text class="tl" x="0" y="919.5">Safe Cracker (Bally 1996)</text>
+<line class="move down" x1="594.1" y1="915.5" x2="534.7" y2="915.5"/>
+<circle class="ring down" cx="598.5" cy="915.5" r="3.4"/>
+<circle class="dot down" cx="534.7" cy="915.5" r="3.4"/>
+<text class="tl" x="0" y="934.5">Dennis Lillee's Howzat! (Hankin 1980)</text>
+<line class="move down" x1="594.8" y1="930.5" x2="533.9" y2="930.5"/>
+<circle class="ring down" cx="599.2" cy="930.5" r="3.4"/>
+<circle class="dot down" cx="533.9" cy="930.5" r="3.4"/>
+<text class="tl" x="0" y="949.5">Medieval Madness (Williams 1997)</text>
+<line class="move down" x1="599.2" y1="945.5" x2="539.8" y2="945.5"/>
+<circle class="ring down" cx="603.6" cy="945.5" r="3.4"/>
+<circle class="dot down" cx="539.8" cy="945.5" r="3.4"/>
+<text class="tl" x="0" y="964.5">Cactus Canyon Continued (Original 2019)</text>
+<line class="move down" x1="602.1" y1="960.5" x2="529.5" y2="960.5"/>
 <circle class="ring down" cx="606.5" cy="960.5" r="3.4"/>
-<circle class="dot down" cx="531.7" cy="960.5" r="3.4"/>
-<text class="tl" x="0" y="979.5">Attack from Mars (Bally 1995)</text>
-<line class="move down" x1="604.3" y1="975.5" x2="533.2" y2="975.5"/>
-<circle class="ring down" cx="608.7" cy="975.5" r="3.4"/>
-<circle class="dot down" cx="533.2" cy="975.5" r="3.4"/>
-<text class="tl" x="0" y="994.5">Hook (Data East 1992)</text>
-<line class="move down" x1="605.1" y1="990.5" x2="525.9" y2="990.5"/>
-<circle class="ring down" cx="609.5" cy="990.5" r="3.4"/>
-<circle class="dot down" cx="525.9" cy="990.5" r="3.4"/>
-<text class="tl" x="0" y="1009.5">Gold Mine (Williams 1988)</text>
-<line class="move down" x1="609.5" y1="1005.5" x2="534.7" y2="1005.5"/>
-<circle class="ring down" cx="613.9" cy="1005.5" r="3.4"/>
-<circle class="dot down" cx="534.7" cy="1005.5" r="3.4"/>
-<text class="tl" x="0" y="1024.5">Monster Bash (Williams 1998)</text>
-<line class="move down" x1="617.5" y1="1020.5" x2="535.4" y2="1020.5"/>
-<circle class="ring down" cx="621.9" cy="1020.5" r="3.4"/>
-<circle class="dot down" cx="535.4" cy="1020.5" r="3.4"/>
-<text class="tl" x="0" y="1039.5">Taxi (Williams 1988)</text>
-<line class="move down" x1="620.5" y1="1035.5" x2="533.2" y2="1035.5"/>
-<circle class="ring down" cx="624.9" cy="1035.5" r="3.4"/>
-<circle class="dot down" cx="533.2" cy="1035.5" r="3.4"/>
-<text class="tl" x="0" y="1054.5">Adventures of Rocky and Bullwinkle and Friends (Data East 1993)</text>
-<line class="move down" x1="627.1" y1="1050.5" x2="542" y2="1050.5"/>
-<circle class="ring down" cx="631.5" cy="1050.5" r="3.4"/>
-<circle class="dot down" cx="542" cy="1050.5" r="3.4"/>
-<text class="tl" x="0" y="1069.5">WHO dunnit (Bally 1995)</text>
-<line class="move down" x1="627.8" y1="1065.5" x2="526.6" y2="1065.5"/>
-<circle class="ring down" cx="632.2" cy="1065.5" r="3.4"/>
-<circle class="dot down" cx="526.6" cy="1065.5" r="3.4"/>
-<text class="tl" x="0" y="1084.5">Batman (Data East 1991)</text>
-<line class="move down" x1="628.5" y1="1080.5" x2="531" y2="1080.5"/>
-<circle class="ring down" cx="632.9" cy="1080.5" r="3.4"/>
-<circle class="dot down" cx="531" cy="1080.5" r="3.4"/>
-<text class="tl" x="0" y="1099.5">Laser War (Data East 1987)</text>
-<line class="move down" x1="628.5" y1="1095.5" x2="537.6" y2="1095.5"/>
+<circle class="dot down" cx="529.5" cy="960.5" r="3.4"/>
+<text class="tl" x="0" y="979.5">Tales of the Arabian Nights (Williams 1996)</text>
+<line class="move down" x1="602.1" y1="975.5" x2="531.7" y2="975.5"/>
+<circle class="ring down" cx="606.5" cy="975.5" r="3.4"/>
+<circle class="dot down" cx="531.7" cy="975.5" r="3.4"/>
+<text class="tl" x="0" y="994.5">Attack from Mars (Bally 1995)</text>
+<line class="move down" x1="604.3" y1="990.5" x2="533.2" y2="990.5"/>
+<circle class="ring down" cx="608.7" cy="990.5" r="3.4"/>
+<circle class="dot down" cx="533.2" cy="990.5" r="3.4"/>
+<text class="tl" x="0" y="1009.5">Hook (Data East 1992)</text>
+<line class="move down" x1="605.1" y1="1005.5" x2="525.9" y2="1005.5"/>
+<circle class="ring down" cx="609.5" cy="1005.5" r="3.4"/>
+<circle class="dot down" cx="525.9" cy="1005.5" r="3.4"/>
+<text class="tl" x="0" y="1024.5">Gold Mine (Williams 1988)</text>
+<line class="move down" x1="609.5" y1="1020.5" x2="534.7" y2="1020.5"/>
+<circle class="ring down" cx="613.9" cy="1020.5" r="3.4"/>
+<circle class="dot down" cx="534.7" cy="1020.5" r="3.4"/>
+<text class="tl" x="0" y="1039.5">Monster Bash (Williams 1998)</text>
+<line class="move down" x1="617.5" y1="1035.5" x2="535.4" y2="1035.5"/>
+<circle class="ring down" cx="621.9" cy="1035.5" r="3.4"/>
+<circle class="dot down" cx="535.4" cy="1035.5" r="3.4"/>
+<text class="tl" x="0" y="1054.5">Taxi (Williams 1988)</text>
+<line class="move down" x1="620.5" y1="1050.5" x2="533.2" y2="1050.5"/>
+<circle class="ring down" cx="624.9" cy="1050.5" r="3.4"/>
+<circle class="dot down" cx="533.2" cy="1050.5" r="3.4"/>
+<text class="tl" x="0" y="1069.5">Adventures of Rocky and Bullwinkle and Friends (Data East 1993)</text>
+<line class="move down" x1="627.1" y1="1065.5" x2="542" y2="1065.5"/>
+<circle class="ring down" cx="631.5" cy="1065.5" r="3.4"/>
+<circle class="dot down" cx="542" cy="1065.5" r="3.4"/>
+<text class="tl" x="0" y="1084.5">WHO dunnit (Bally 1995)</text>
+<line class="move down" x1="627.8" y1="1080.5" x2="526.6" y2="1080.5"/>
+<circle class="ring down" cx="632.2" cy="1080.5" r="3.4"/>
+<circle class="dot down" cx="526.6" cy="1080.5" r="3.4"/>
+<text class="tl" x="0" y="1099.5">Batman (Data East 1991)</text>
+<line class="move down" x1="628.5" y1="1095.5" x2="531" y2="1095.5"/>
 <circle class="ring down" cx="632.9" cy="1095.5" r="3.4"/>
-<circle class="dot down" cx="537.6" cy="1095.5" r="3.4"/>
-<text class="tl" x="0" y="1114.5">AC-DC (Pro) (Stern 2012)</text>
-<line class="move down" x1="636.6" y1="1110.5" x2="538.3" y2="1110.5"/>
-<circle class="ring down" cx="641" cy="1110.5" r="3.4"/>
-<circle class="dot down" cx="538.3" cy="1110.5" r="3.4"/>
-<text class="tl" x="0" y="1129.5">World Cup Soccer (Bally 1994)</text>
-<line class="move down" x1="647.6" y1="1125.5" x2="532.5" y2="1125.5"/>
-<circle class="ring down" cx="652" cy="1125.5" r="3.4"/>
-<circle class="dot down" cx="532.5" cy="1125.5" r="3.4"/>
-<circle class="ring nt" cx="8" cy="1161" r="5"/><text class="ts tm" x="20" y="1165">without Loudness</text>
-<circle class="dot nt" cx="188" cy="1161" r="5"/><text class="ts tm" x="200" y="1165">with Loudness</text>
-<circle class="dot up" cx="366" cy="1161" r="5"/><text class="ts tm" x="378" y="1165">turned up</text>
-<circle class="dot down" cx="506" cy="1161" r="5"/><text class="ts tm" x="518" y="1165">turned down</text>
-</svg><svg class="nw" viewBox="0 0 360 2161" role="img" aria-label="The tables measured, one by one">
-<line class="grid" x1="12" y1="38" x2="12" y2="2099"/>
+<circle class="dot down" cx="531" cy="1095.5" r="3.4"/>
+<text class="tl" x="0" y="1114.5">Laser War (Data East 1987)</text>
+<line class="move down" x1="628.5" y1="1110.5" x2="537.6" y2="1110.5"/>
+<circle class="ring down" cx="632.9" cy="1110.5" r="3.4"/>
+<circle class="dot down" cx="537.6" cy="1110.5" r="3.4"/>
+<text class="tl" x="0" y="1129.5">AC-DC (Pro) (Stern 2012)</text>
+<line class="move down" x1="636.6" y1="1125.5" x2="538.3" y2="1125.5"/>
+<circle class="ring down" cx="641" cy="1125.5" r="3.4"/>
+<circle class="dot down" cx="538.3" cy="1125.5" r="3.4"/>
+<text class="tl" x="0" y="1144.5">World Cup Soccer (Bally 1994)</text>
+<line class="move down" x1="647.6" y1="1140.5" x2="532.5" y2="1140.5"/>
+<circle class="ring down" cx="652" cy="1140.5" r="3.4"/>
+<circle class="dot down" cx="532.5" cy="1140.5" r="3.4"/>
+<circle class="ring nt" cx="8" cy="1176" r="5"/><text class="ts tm" x="20" y="1180">without Loudness</text>
+<circle class="dot nt" cx="188" cy="1176" r="5"/><text class="ts tm" x="200" y="1180">with Loudness</text>
+<circle class="dot up" cx="366" cy="1176" r="5"/><text class="ts tm" x="378" y="1180">turned up</text>
+<circle class="dot down" cx="506" cy="1176" r="5"/><text class="ts tm" x="518" y="1180">turned down</text>
+</svg><svg class="nw" viewBox="0 0 360 2190" role="img" aria-label="The tables measured, one by one">
+<line class="grid" x1="12" y1="38" x2="12" y2="2128"/>
 <text class="ts tm" x="12" y="32" text-anchor="start">−60</text>
-<line class="grid" x1="68" y1="38" x2="68" y2="2099"/>
+<line class="grid" x1="68" y1="38" x2="68" y2="2128"/>
 <text class="ts tm" x="68" y="32" text-anchor="middle">−50</text>
-<line class="grid" x1="124" y1="38" x2="124" y2="2099"/>
+<line class="grid" x1="124" y1="38" x2="124" y2="2128"/>
 <text class="ts tm" x="124" y="32" text-anchor="middle">−40</text>
-<line class="grid" x1="180" y1="38" x2="180" y2="2099"/>
+<line class="grid" x1="180" y1="38" x2="180" y2="2128"/>
 <text class="ts tm" x="180" y="32" text-anchor="middle">−30</text>
-<line class="grid" x1="236" y1="38" x2="236" y2="2099"/>
+<line class="grid" x1="236" y1="38" x2="236" y2="2128"/>
 <text class="ts tm" x="236" y="32" text-anchor="middle">−20</text>
-<line class="grid" x1="292" y1="38" x2="292" y2="2099"/>
+<line class="grid" x1="292" y1="38" x2="292" y2="2128"/>
 <text class="ts tm" x="292" y="32" text-anchor="middle">−10</text>
-<line class="grid" x1="348" y1="38" x2="348" y2="2099"/>
+<line class="grid" x1="348" y1="38" x2="348" y2="2128"/>
 <text class="ts tm" x="348" y="32" text-anchor="end">0</text>
 <text class="ts tm" x="12" y="14">← quieter</text>
 <text class="ts tm" x="348" y="14" text-anchor="end">louder →</text>
-<line class="target" x1="191.2" y1="38" x2="191.2" y2="2099"/>
+<line class="target" x1="191.2" y1="38" x2="191.2" y2="2128"/>
 <text class="ts ta" x="191.2" y="14" text-anchor="middle">target −28</text>
 <rect class="plain" x="0" y="50" width="360" height="42"/>
 <text class="t tb" x="0" y="66">ROMs, PuP packs, P-ROC games</text>
@@ -1225,175 +1233,180 @@ Blocks = 101:1 178:1 203:1 204:1 217:2 219:1 …</code></pre>
 <circle class="dot down" cx="190.6" cy="1073.5" r="3.4"/>
 <rect class="plain" x="0" y="1098" width="360" height="42"/>
 <text class="t tb" x="0" y="1114">Mechanical sounds of the table</text>
-<text class="ts tm" x="0" y="1131">33 sources, 13.6 LU apart, then 5.5</text>
+<text class="ts tm" x="0" y="1131">34 sources, 13.6 LU apart, then 5.5</text>
 <rect class="plain" x="0" y="1142.5" width="360" height="15"/>
 <text class="tl" x="0" y="1153.5">Batman Forever (Sega 1995)</text>
 <circle class="ring down" cx="204.6" cy="1164.5" r="3.4"/>
 <circle class="dot down" cx="201.3" cy="1164.5" r="3.4"/>
 <rect class="plain" x="0" y="1171.5" width="360" height="15"/>
-<text class="tl" x="0" y="1182.5">Indiana Jones (Stern 2008)</text>
-<line class="move down" x1="212" y1="1193.5" x2="188.4" y2="1193.5"/>
-<circle class="ring down" cx="216.4" cy="1193.5" r="3.4"/>
-<circle class="dot down" cx="188.4" cy="1193.5" r="3.4"/>
+<text class="tl" x="0" y="1182.5">Atlantis (LTD do Brasil 1978)</text>
+<line class="move down" x1="201.4" y1="1193.5" x2="176.1" y2="1193.5"/>
+<circle class="ring down" cx="205.8" cy="1193.5" r="3.4"/>
+<circle class="dot down" cx="176.1" cy="1193.5" r="3.4"/>
 <rect class="plain" x="0" y="1200.5" width="360" height="15"/>
-<text class="tl" x="0" y="1211.5">Naruto Pinball (Original 2024)</text>
-<line class="move down" x1="214.2" y1="1222.5" x2="199.6" y2="1222.5"/>
-<circle class="ring down" cx="218.6" cy="1222.5" r="3.4"/>
-<circle class="dot down" cx="199.6" cy="1222.5" r="3.4"/>
+<text class="tl" x="0" y="1211.5">Indiana Jones (Stern 2008)</text>
+<line class="move down" x1="212" y1="1222.5" x2="188.4" y2="1222.5"/>
+<circle class="ring down" cx="216.4" cy="1222.5" r="3.4"/>
+<circle class="dot down" cx="188.4" cy="1222.5" r="3.4"/>
 <rect class="plain" x="0" y="1229.5" width="360" height="15"/>
-<text class="tl" x="0" y="1240.5">Radical! (Bally 1990)</text>
-<line class="move down" x1="219.3" y1="1251.5" x2="189" y2="1251.5"/>
-<circle class="ring down" cx="223.7" cy="1251.5" r="3.4"/>
-<circle class="dot down" cx="189" cy="1251.5" r="3.4"/>
+<text class="tl" x="0" y="1240.5">Naruto Pinball (Original 2024)</text>
+<line class="move down" x1="214.2" y1="1251.5" x2="199.6" y2="1251.5"/>
+<circle class="ring down" cx="218.6" cy="1251.5" r="3.4"/>
+<circle class="dot down" cx="199.6" cy="1251.5" r="3.4"/>
 <rect class="plain" x="0" y="1258.5" width="360" height="15"/>
-<text class="tl" x="0" y="1269.5">Rock Encore (Gottlieb 1986)</text>
-<line class="move down" x1="221" y1="1280.5" x2="192.3" y2="1280.5"/>
-<circle class="ring down" cx="225.4" cy="1280.5" r="3.4"/>
-<circle class="dot down" cx="192.3" cy="1280.5" r="3.4"/>
+<text class="tl" x="0" y="1269.5">Radical! (Bally 1990)</text>
+<line class="move down" x1="219.3" y1="1280.5" x2="189" y2="1280.5"/>
+<circle class="ring down" cx="223.7" cy="1280.5" r="3.4"/>
+<circle class="dot down" cx="189" cy="1280.5" r="3.4"/>
 <rect class="plain" x="0" y="1287.5" width="360" height="15"/>
-<text class="tl" x="0" y="1298.5">Super Orbit (Gottlieb 1983)</text>
-<line class="move down" x1="221" y1="1309.5" x2="191.2" y2="1309.5"/>
+<text class="tl" x="0" y="1298.5">Rock Encore (Gottlieb 1986)</text>
+<line class="move down" x1="221" y1="1309.5" x2="192.3" y2="1309.5"/>
 <circle class="ring down" cx="225.4" cy="1309.5" r="3.4"/>
-<circle class="dot down" cx="191.2" cy="1309.5" r="3.4"/>
+<circle class="dot down" cx="192.3" cy="1309.5" r="3.4"/>
 <rect class="plain" x="0" y="1316.5" width="360" height="15"/>
-<text class="tl" x="0" y="1327.5">Speakeasy (Bally 1982)</text>
-<line class="move down" x1="221.5" y1="1338.5" x2="176.1" y2="1338.5"/>
-<circle class="ring down" cx="225.9" cy="1338.5" r="3.4"/>
-<circle class="dot down" cx="176.1" cy="1338.5" r="3.4"/>
+<text class="tl" x="0" y="1327.5">Super Orbit (Gottlieb 1983)</text>
+<line class="move down" x1="221" y1="1338.5" x2="191.2" y2="1338.5"/>
+<circle class="ring down" cx="225.4" cy="1338.5" r="3.4"/>
+<circle class="dot down" cx="191.2" cy="1338.5" r="3.4"/>
 <rect class="plain" x="0" y="1345.5" width="360" height="15"/>
-<text class="tl" x="0" y="1356.5">Apollo 13 (Sega 1995)</text>
-<line class="move down" x1="224.9" y1="1367.5" x2="206.9" y2="1367.5"/>
-<circle class="ring down" cx="229.3" cy="1367.5" r="3.4"/>
-<circle class="dot down" cx="206.9" cy="1367.5" r="3.4"/>
+<text class="tl" x="0" y="1356.5">Speakeasy (Bally 1982)</text>
+<line class="move down" x1="221.5" y1="1367.5" x2="176.1" y2="1367.5"/>
+<circle class="ring down" cx="225.9" cy="1367.5" r="3.4"/>
+<circle class="dot down" cx="176.1" cy="1367.5" r="3.4"/>
 <rect class="plain" x="0" y="1374.5" width="360" height="15"/>
-<text class="tl" x="0" y="1385.5">Mary Shelley's Frankenstein (Sega 1995)</text>
-<line class="move down" x1="225.4" y1="1396.5" x2="192.3" y2="1396.5"/>
-<circle class="ring down" cx="229.8" cy="1396.5" r="3.4"/>
-<circle class="dot down" cx="192.3" cy="1396.5" r="3.4"/>
+<text class="tl" x="0" y="1385.5">Apollo 13 (Sega 1995)</text>
+<line class="move down" x1="224.9" y1="1396.5" x2="206.9" y2="1396.5"/>
+<circle class="ring down" cx="229.3" cy="1396.5" r="3.4"/>
+<circle class="dot down" cx="206.9" cy="1396.5" r="3.4"/>
 <rect class="plain" x="0" y="1403.5" width="360" height="15"/>
-<text class="tl" x="0" y="1414.5">V.1 (IDSA 1986)</text>
-<line class="move down" x1="225.4" y1="1425.5" x2="189" y2="1425.5"/>
+<text class="tl" x="0" y="1414.5">Mary Shelley's Frankenstein (Sega 1995)</text>
+<line class="move down" x1="225.4" y1="1425.5" x2="192.3" y2="1425.5"/>
 <circle class="ring down" cx="229.8" cy="1425.5" r="3.4"/>
-<circle class="dot down" cx="189" cy="1425.5" r="3.4"/>
+<circle class="dot down" cx="192.3" cy="1425.5" r="3.4"/>
 <rect class="plain" x="0" y="1432.5" width="360" height="15"/>
-<text class="tl" x="0" y="1443.5">JP's The Lord of the Rings (Stern 2003)</text>
-<line class="move down" x1="226.6" y1="1454.5" x2="199.6" y2="1454.5"/>
-<circle class="ring down" cx="231" cy="1454.5" r="3.4"/>
-<circle class="dot down" cx="199.6" cy="1454.5" r="3.4"/>
+<text class="tl" x="0" y="1443.5">V.1 (IDSA 1986)</text>
+<line class="move down" x1="225.4" y1="1454.5" x2="189" y2="1454.5"/>
+<circle class="ring down" cx="229.8" cy="1454.5" r="3.4"/>
+<circle class="dot down" cx="189" cy="1454.5" r="3.4"/>
 <rect class="plain" x="0" y="1461.5" width="360" height="15"/>
-<text class="tl" x="0" y="1472.5">Andromeda (Game Plan 1985)</text>
-<line class="move down" x1="228.2" y1="1483.5" x2="191.8" y2="1483.5"/>
-<circle class="ring down" cx="232.6" cy="1483.5" r="3.4"/>
-<circle class="dot down" cx="191.8" cy="1483.5" r="3.4"/>
+<text class="tl" x="0" y="1472.5">JP's The Lord of the Rings (Stern 2003)</text>
+<line class="move down" x1="226.6" y1="1483.5" x2="199.6" y2="1483.5"/>
+<circle class="ring down" cx="231" cy="1483.5" r="3.4"/>
+<circle class="dot down" cx="199.6" cy="1483.5" r="3.4"/>
 <rect class="plain" x="0" y="1490.5" width="360" height="15"/>
-<text class="tl" x="0" y="1501.5">The Shadow (Bally 1994)</text>
-<line class="move down" x1="231.6" y1="1512.5" x2="190.6" y2="1512.5"/>
-<circle class="ring down" cx="236" cy="1512.5" r="3.4"/>
-<circle class="dot down" cx="190.6" cy="1512.5" r="3.4"/>
+<text class="tl" x="0" y="1501.5">Andromeda (Game Plan 1985)</text>
+<line class="move down" x1="228.2" y1="1512.5" x2="191.8" y2="1512.5"/>
+<circle class="ring down" cx="232.6" cy="1512.5" r="3.4"/>
+<circle class="dot down" cx="191.8" cy="1512.5" r="3.4"/>
 <rect class="plain" x="0" y="1519.5" width="360" height="15"/>
-<text class="tl" x="0" y="1530.5">Hollywood Heat (Gottlieb 1986)</text>
-<line class="move down" x1="232.2" y1="1541.5" x2="189" y2="1541.5"/>
-<circle class="ring down" cx="236.6" cy="1541.5" r="3.4"/>
-<circle class="dot down" cx="189" cy="1541.5" r="3.4"/>
+<text class="tl" x="0" y="1530.5">The Shadow (Bally 1994)</text>
+<line class="move down" x1="231.6" y1="1541.5" x2="190.6" y2="1541.5"/>
+<circle class="ring down" cx="236" cy="1541.5" r="3.4"/>
+<circle class="dot down" cx="190.6" cy="1541.5" r="3.4"/>
 <rect class="plain" x="0" y="1548.5" width="360" height="15"/>
-<text class="tl" x="0" y="1559.5">Flash Gordon (Bally 1981)</text>
-<line class="move down" x1="233.3" y1="1570.5" x2="189.5" y2="1570.5"/>
-<circle class="ring down" cx="237.7" cy="1570.5" r="3.4"/>
-<circle class="dot down" cx="189.5" cy="1570.5" r="3.4"/>
+<text class="tl" x="0" y="1559.5">Hollywood Heat (Gottlieb 1986)</text>
+<line class="move down" x1="232.2" y1="1570.5" x2="189" y2="1570.5"/>
+<circle class="ring down" cx="236.6" cy="1570.5" r="3.4"/>
+<circle class="dot down" cx="189" cy="1570.5" r="3.4"/>
 <rect class="plain" x="0" y="1577.5" width="360" height="15"/>
-<text class="tl" x="0" y="1588.5">X-Men Wolverine LE (Stern 2012)</text>
-<line class="move down" x1="233.3" y1="1599.5" x2="191.2" y2="1599.5"/>
+<text class="tl" x="0" y="1588.5">Flash Gordon (Bally 1981)</text>
+<line class="move down" x1="233.3" y1="1599.5" x2="189.5" y2="1599.5"/>
 <circle class="ring down" cx="237.7" cy="1599.5" r="3.4"/>
-<circle class="dot down" cx="191.2" cy="1599.5" r="3.4"/>
+<circle class="dot down" cx="189.5" cy="1599.5" r="3.4"/>
 <rect class="plain" x="0" y="1606.5" width="360" height="15"/>
-<text class="tl" x="0" y="1617.5">Road Kings (Williams 1986)</text>
-<line class="move down" x1="234.4" y1="1628.5" x2="186.2" y2="1628.5"/>
-<circle class="ring down" cx="238.8" cy="1628.5" r="3.4"/>
-<circle class="dot down" cx="186.2" cy="1628.5" r="3.4"/>
+<text class="tl" x="0" y="1617.5">X-Men Wolverine LE (Stern 2012)</text>
+<line class="move down" x1="233.3" y1="1628.5" x2="191.2" y2="1628.5"/>
+<circle class="ring down" cx="237.7" cy="1628.5" r="3.4"/>
+<circle class="dot down" cx="191.2" cy="1628.5" r="3.4"/>
 <rect class="plain" x="0" y="1635.5" width="360" height="15"/>
-<text class="tl" x="0" y="1646.5">Safe Cracker (Bally 1996)</text>
-<line class="move down" x1="235.5" y1="1657.5" x2="191.2" y2="1657.5"/>
-<circle class="ring down" cx="239.9" cy="1657.5" r="3.4"/>
-<circle class="dot down" cx="191.2" cy="1657.5" r="3.4"/>
+<text class="tl" x="0" y="1646.5">Road Kings (Williams 1986)</text>
+<line class="move down" x1="234.4" y1="1657.5" x2="186.2" y2="1657.5"/>
+<circle class="ring down" cx="238.8" cy="1657.5" r="3.4"/>
+<circle class="dot down" cx="186.2" cy="1657.5" r="3.4"/>
 <rect class="plain" x="0" y="1664.5" width="360" height="15"/>
-<text class="tl" x="0" y="1675.5">Dennis Lillee's Howzat! (Hankin 1980)</text>
-<line class="move down" x1="236.1" y1="1686.5" x2="190.6" y2="1686.5"/>
-<circle class="ring down" cx="240.5" cy="1686.5" r="3.4"/>
-<circle class="dot down" cx="190.6" cy="1686.5" r="3.4"/>
+<text class="tl" x="0" y="1675.5">Safe Cracker (Bally 1996)</text>
+<line class="move down" x1="235.5" y1="1686.5" x2="191.2" y2="1686.5"/>
+<circle class="ring down" cx="239.9" cy="1686.5" r="3.4"/>
+<circle class="dot down" cx="191.2" cy="1686.5" r="3.4"/>
 <rect class="plain" x="0" y="1693.5" width="360" height="15"/>
-<text class="tl" x="0" y="1704.5">Medieval Madness (Williams 1997)</text>
-<line class="move down" x1="239.4" y1="1715.5" x2="195.1" y2="1715.5"/>
-<circle class="ring down" cx="243.8" cy="1715.5" r="3.4"/>
-<circle class="dot down" cx="195.1" cy="1715.5" r="3.4"/>
+<text class="tl" x="0" y="1704.5">Dennis Lillee's Howzat! (Hankin 1980)</text>
+<line class="move down" x1="236.1" y1="1715.5" x2="190.6" y2="1715.5"/>
+<circle class="ring down" cx="240.5" cy="1715.5" r="3.4"/>
+<circle class="dot down" cx="190.6" cy="1715.5" r="3.4"/>
 <rect class="plain" x="0" y="1722.5" width="360" height="15"/>
-<text class="tl" x="0" y="1733.5">Cactus Canyon Continued (Original 2019)</text>
-<line class="move down" x1="241.7" y1="1744.5" x2="187.3" y2="1744.5"/>
-<circle class="ring down" cx="246.1" cy="1744.5" r="3.4"/>
-<circle class="dot down" cx="187.3" cy="1744.5" r="3.4"/>
+<text class="tl" x="0" y="1733.5">Medieval Madness (Williams 1997)</text>
+<line class="move down" x1="239.4" y1="1744.5" x2="195.1" y2="1744.5"/>
+<circle class="ring down" cx="243.8" cy="1744.5" r="3.4"/>
+<circle class="dot down" cx="195.1" cy="1744.5" r="3.4"/>
 <rect class="plain" x="0" y="1751.5" width="360" height="15"/>
-<text class="tl" x="0" y="1762.5">Tales of the Arabian Nights (Williams 1996)</text>
-<line class="move down" x1="241.7" y1="1773.5" x2="189" y2="1773.5"/>
+<text class="tl" x="0" y="1762.5">Cactus Canyon Continued (Original 2019)</text>
+<line class="move down" x1="241.7" y1="1773.5" x2="187.3" y2="1773.5"/>
 <circle class="ring down" cx="246.1" cy="1773.5" r="3.4"/>
-<circle class="dot down" cx="189" cy="1773.5" r="3.4"/>
+<circle class="dot down" cx="187.3" cy="1773.5" r="3.4"/>
 <rect class="plain" x="0" y="1780.5" width="360" height="15"/>
-<text class="tl" x="0" y="1791.5">Attack from Mars (Bally 1995)</text>
-<line class="move down" x1="243.4" y1="1802.5" x2="190.1" y2="1802.5"/>
-<circle class="ring down" cx="247.8" cy="1802.5" r="3.4"/>
-<circle class="dot down" cx="190.1" cy="1802.5" r="3.4"/>
+<text class="tl" x="0" y="1791.5">Tales of the Arabian Nights (Williams 1996)</text>
+<line class="move down" x1="241.7" y1="1802.5" x2="189" y2="1802.5"/>
+<circle class="ring down" cx="246.1" cy="1802.5" r="3.4"/>
+<circle class="dot down" cx="189" cy="1802.5" r="3.4"/>
 <rect class="plain" x="0" y="1809.5" width="360" height="15"/>
-<text class="tl" x="0" y="1820.5">Hook (Data East 1992)</text>
-<line class="move down" x1="243.9" y1="1831.5" x2="184.5" y2="1831.5"/>
-<circle class="ring down" cx="248.3" cy="1831.5" r="3.4"/>
-<circle class="dot down" cx="184.5" cy="1831.5" r="3.4"/>
+<text class="tl" x="0" y="1820.5">Attack from Mars (Bally 1995)</text>
+<line class="move down" x1="243.4" y1="1831.5" x2="190.1" y2="1831.5"/>
+<circle class="ring down" cx="247.8" cy="1831.5" r="3.4"/>
+<circle class="dot down" cx="190.1" cy="1831.5" r="3.4"/>
 <rect class="plain" x="0" y="1838.5" width="360" height="15"/>
-<text class="tl" x="0" y="1849.5">Gold Mine (Williams 1988)</text>
-<line class="move down" x1="247.3" y1="1860.5" x2="191.2" y2="1860.5"/>
-<circle class="ring down" cx="251.7" cy="1860.5" r="3.4"/>
-<circle class="dot down" cx="191.2" cy="1860.5" r="3.4"/>
+<text class="tl" x="0" y="1849.5">Hook (Data East 1992)</text>
+<line class="move down" x1="243.9" y1="1860.5" x2="184.5" y2="1860.5"/>
+<circle class="ring down" cx="248.3" cy="1860.5" r="3.4"/>
+<circle class="dot down" cx="184.5" cy="1860.5" r="3.4"/>
 <rect class="plain" x="0" y="1867.5" width="360" height="15"/>
-<text class="tl" x="0" y="1878.5">Monster Bash (Williams 1998)</text>
-<line class="move down" x1="253.4" y1="1889.5" x2="191.8" y2="1889.5"/>
-<circle class="ring down" cx="257.8" cy="1889.5" r="3.4"/>
-<circle class="dot down" cx="191.8" cy="1889.5" r="3.4"/>
+<text class="tl" x="0" y="1878.5">Gold Mine (Williams 1988)</text>
+<line class="move down" x1="247.3" y1="1889.5" x2="191.2" y2="1889.5"/>
+<circle class="ring down" cx="251.7" cy="1889.5" r="3.4"/>
+<circle class="dot down" cx="191.2" cy="1889.5" r="3.4"/>
 <rect class="plain" x="0" y="1896.5" width="360" height="15"/>
-<text class="tl" x="0" y="1907.5">Taxi (Williams 1988)</text>
-<line class="move down" x1="255.7" y1="1918.5" x2="190.1" y2="1918.5"/>
-<circle class="ring down" cx="260.1" cy="1918.5" r="3.4"/>
-<circle class="dot down" cx="190.1" cy="1918.5" r="3.4"/>
+<text class="tl" x="0" y="1907.5">Monster Bash (Williams 1998)</text>
+<line class="move down" x1="253.4" y1="1918.5" x2="191.8" y2="1918.5"/>
+<circle class="ring down" cx="257.8" cy="1918.5" r="3.4"/>
+<circle class="dot down" cx="191.8" cy="1918.5" r="3.4"/>
 <rect class="plain" x="0" y="1925.5" width="360" height="15"/>
-<text class="tl" x="0" y="1936.5">Adventures of Rocky and Bullwinkle and Friends (Data East 1993)</text>
-<line class="move down" x1="260.7" y1="1947.5" x2="196.8" y2="1947.5"/>
-<circle class="ring down" cx="265.1" cy="1947.5" r="3.4"/>
-<circle class="dot down" cx="196.8" cy="1947.5" r="3.4"/>
+<text class="tl" x="0" y="1936.5">Taxi (Williams 1988)</text>
+<line class="move down" x1="255.7" y1="1947.5" x2="190.1" y2="1947.5"/>
+<circle class="ring down" cx="260.1" cy="1947.5" r="3.4"/>
+<circle class="dot down" cx="190.1" cy="1947.5" r="3.4"/>
 <rect class="plain" x="0" y="1954.5" width="360" height="15"/>
-<text class="tl" x="0" y="1965.5">WHO dunnit (Bally 1995)</text>
-<line class="move down" x1="261.3" y1="1976.5" x2="185" y2="1976.5"/>
-<circle class="ring down" cx="265.7" cy="1976.5" r="3.4"/>
-<circle class="dot down" cx="185" cy="1976.5" r="3.4"/>
+<text class="tl" x="0" y="1965.5">Adventures of Rocky and Bullwinkle and Friends (Data East 1993)</text>
+<line class="move down" x1="260.7" y1="1976.5" x2="196.8" y2="1976.5"/>
+<circle class="ring down" cx="265.1" cy="1976.5" r="3.4"/>
+<circle class="dot down" cx="196.8" cy="1976.5" r="3.4"/>
 <rect class="plain" x="0" y="1983.5" width="360" height="15"/>
-<text class="tl" x="0" y="1994.5">Batman (Data East 1991)</text>
-<line class="move down" x1="261.8" y1="2005.5" x2="188.4" y2="2005.5"/>
-<circle class="ring down" cx="266.2" cy="2005.5" r="3.4"/>
-<circle class="dot down" cx="188.4" cy="2005.5" r="3.4"/>
+<text class="tl" x="0" y="1994.5">WHO dunnit (Bally 1995)</text>
+<line class="move down" x1="261.3" y1="2005.5" x2="185" y2="2005.5"/>
+<circle class="ring down" cx="265.7" cy="2005.5" r="3.4"/>
+<circle class="dot down" cx="185" cy="2005.5" r="3.4"/>
 <rect class="plain" x="0" y="2012.5" width="360" height="15"/>
-<text class="tl" x="0" y="2023.5">Laser War (Data East 1987)</text>
-<line class="move down" x1="261.8" y1="2034.5" x2="193.4" y2="2034.5"/>
+<text class="tl" x="0" y="2023.5">Batman (Data East 1991)</text>
+<line class="move down" x1="261.8" y1="2034.5" x2="188.4" y2="2034.5"/>
 <circle class="ring down" cx="266.2" cy="2034.5" r="3.4"/>
-<circle class="dot down" cx="193.4" cy="2034.5" r="3.4"/>
+<circle class="dot down" cx="188.4" cy="2034.5" r="3.4"/>
 <rect class="plain" x="0" y="2041.5" width="360" height="15"/>
-<text class="tl" x="0" y="2052.5">AC-DC (Pro) (Stern 2012)</text>
-<line class="move down" x1="268" y1="2063.5" x2="194" y2="2063.5"/>
-<circle class="ring down" cx="272.4" cy="2063.5" r="3.4"/>
-<circle class="dot down" cx="194" cy="2063.5" r="3.4"/>
+<text class="tl" x="0" y="2052.5">Laser War (Data East 1987)</text>
+<line class="move down" x1="261.8" y1="2063.5" x2="193.4" y2="2063.5"/>
+<circle class="ring down" cx="266.2" cy="2063.5" r="3.4"/>
+<circle class="dot down" cx="193.4" cy="2063.5" r="3.4"/>
 <rect class="plain" x="0" y="2070.5" width="360" height="15"/>
-<text class="tl" x="0" y="2081.5">World Cup Soccer (Bally 1994)</text>
-<line class="move down" x1="276.4" y1="2092.5" x2="189.5" y2="2092.5"/>
-<circle class="ring down" cx="280.8" cy="2092.5" r="3.4"/>
-<circle class="dot down" cx="189.5" cy="2092.5" r="3.4"/>
-<circle class="ring nt" cx="8" cy="2127" r="4.5"/><text class="ts tm" x="20" y="2131">without Loudness</text>
-<circle class="dot nt" cx="178" cy="2127" r="4.5"/><text class="ts tm" x="190" y="2131">with Loudness</text>
-<circle class="dot up" cx="8" cy="2145" r="4.5"/><text class="ts tm" x="20" y="2149">turned up</text>
-<circle class="dot down" cx="178" cy="2145" r="4.5"/><text class="ts tm" x="190" y="2149">turned down</text>
+<text class="tl" x="0" y="2081.5">AC-DC (Pro) (Stern 2012)</text>
+<line class="move down" x1="268" y1="2092.5" x2="194" y2="2092.5"/>
+<circle class="ring down" cx="272.4" cy="2092.5" r="3.4"/>
+<circle class="dot down" cx="194" cy="2092.5" r="3.4"/>
+<rect class="plain" x="0" y="2099.5" width="360" height="15"/>
+<text class="tl" x="0" y="2110.5">World Cup Soccer (Bally 1994)</text>
+<line class="move down" x1="276.4" y1="2121.5" x2="189.5" y2="2121.5"/>
+<circle class="ring down" cx="280.8" cy="2121.5" r="3.4"/>
+<circle class="dot down" cx="189.5" cy="2121.5" r="3.4"/>
+<circle class="ring nt" cx="8" cy="2156" r="4.5"/><text class="ts tm" x="20" y="2160">without Loudness</text>
+<circle class="dot nt" cx="178" cy="2156" r="4.5"/><text class="ts tm" x="190" y="2160">with Loudness</text>
+<circle class="dot up" cx="8" cy="2174" r="4.5"/><text class="ts tm" x="20" y="2178">turned up</text>
+<circle class="dot down" cx="178" cy="2174" r="4.5"/><text class="ts tm" x="190" y="2178">turned down</text>
 </svg></div><figcaption>Levels in LUFS, measured by VPX with a ball in play. Further right is louder, and 1 LU is 1 dB.</figcaption></figure>
 
 <h2 id="code">In the code</h2>
