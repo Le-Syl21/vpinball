@@ -1288,7 +1288,7 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <p>Both stop at 100 %: to bring the playfield out, lower the backglass. The scale is gentle: 50 % is 3 dB lower, 25 % is 6 dB lower. On the Audio page (F12), untick <em>Lock Volumes</em> to move one without the other.</p>
 
 <h2 id="learning">How it learns a table</h2>
-<ol><li>The first game of a table, Loudness learns while you play. Each source starts at its own level, as it always played.</li><li>Once it has heard 30 seconds of a source, it knows its gain. The source then moves there gently, 1 dB a second, and follows the measurement as it settles. There is no need to start the table again. Measured on a cabinet: the ROM of Apollo 13, a very quiet one, came up 29 dB in half a minute, less than a minute after the table was started.</li><li>When the table closes, what was measured is saved in a small file next to the table.</li><li>From the next start of the table, each source has its gain from the first second, fixed for the whole game. Loudness keeps listening, so every game makes the measurement more exact.</li></ol>
+<ol><li>The first game of a table, Loudness learns while you play. Each source starts at its own level, as it always played. There is one exception: a ROM known to be loud is turned down from its first sound (<a href="#known">see below</a>).</li><li>Once it has heard 30 seconds of a source, it knows its gain. The source then moves there gently, 1 dB a second, and follows the measurement as it settles. There is no need to start the table again. Measured on a cabinet: the ROM of Apollo 13, a very quiet one, came up 29 dB in half a minute, less than a minute after the table was started.</li><li>When the table closes, what was measured is saved in a small file next to the table.</li><li>From the next start of the table, each source has its gain from the first second, fixed for the whole game. Loudness keeps listening, so every game makes the measurement more exact.</li></ol>
 <figure><div class="plate"><svg viewBox="0 0 760 292" role="img" aria-label="How it learns a table">
 <defs><marker id="ah2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0 0 L8 4 L0 8 z"/></marker><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch" x1="0" y1="0" x2="0" y2="7"/></pattern></defs>
 <rect class="box on" x="8" y="8" width="224" height="58" rx="6"/>
@@ -1325,11 +1325,15 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <rect class="segframe" x="8" y="222" width="744" height="34" rx="6"/>
 </svg></div><figcaption>First game: each source gets its gain while you play, once 30 seconds of it were heard. Games after: the gains come from the file, and stay put during the game unless you change a setting.</figcaption></figure>
 <p>Only what plays during a game counts: Loudness measures while a ball has moved in the last 15 seconds. Attract mode is left out, because a cabinet spends hours in it and it does not sound like a game.</p>
-<p>A source gets its gain once 30 seconds of its sound have been measured: during the first game itself, then from the file. Until then it plays at its own level.</p>
+<p>A source gets its gain once 30 seconds of its sound have been measured: during the first game itself, then from the file. Until then it plays at its own level, loud ROMs apart.</p>
+<h3 id="known">ROMs known to be loud</h3>
+<p>The sound of 2,206 PinMAME games was measured once, outside VPX: <a href="https://github.com/Le-Syl21/rom2altsound">rom2altsound</a> recorded every sound of the ROM at the factory volume of the game. That is not the level of a game being played, which depends on what the game plays and how often, but it is close to it. On the 95 ROMs measured here that are in that list, the two are 2.3 dB apart on average, and 13.0 dB at most.</p>
+<p>When the known level of a ROM is above the target, the ROM is turned down by the difference from its first sound, on a table never played: its first half-minute is not loud anymore. Once 30 seconds of the game were heard, the measurement takes over, as for any source. Batman, known at −17.3 LUFS, started 10.7 dB down, and was measured at −17.3 LUFS half a minute later.</p>
+<p>A quiet ROM is not turned up beforehand. The known level is the one of the factory volume, and you may have changed the volume in the menu of the game since: turned up from a level it no longer plays at, the ROM would be far too loud. It starts at its own level and comes up after 30 seconds, as any other source.</p>
 
 <h2 id="gain">How the gain is chosen</h2>
 <p>The gain of a source is the target minus what was measured. The ROM of Attack from Mars was measured at −39.2 LUFS: it gets +11.2 dB. The mechanical sounds of the same table were at −17.9 LUFS: they get −10.1 dB.</p>
-<p>There is one limit: a gain never pushes the loudest peak measured for the source above −1 dBFS. A source that would clip stays a little under the target instead.</p>
+<p>There are two limits. A gain never pushes the loudest peak measured for the source above −1 dBFS: a source that would clip stays a little under the target instead. And a gain never goes over +30 dB: a source that is next to silent is not turned up further, with its noise.</p>
 <p>Levels are measured the way broadcasters and streaming services do it (ITU-R BS.1770, in LUFS), as if the two main volumes were at 100 %. Moving the main volumes does not disturb the measurement.</p>
 
 <h2 id="limiter">The limiter</h2>
@@ -1373,7 +1377,7 @@ LoudnessTarget = -28</code></pre>
 <div class="tablewrap"><table><thead><tr><th>Key</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr><td><code>Loudness</code></td><td>0 or 1, off by default</td><td>turns Loudness on</td></tr><tr><td><code>LoudnessTarget</code></td><td>−40 to −14 LUFS, −28 by default</td><td>the level every source is brought to</td></tr></tbody></table></div>
 <p>Changing the target needs no new measurement: the gains are worked out again from what is on file. Both keys can be set for one table only, like any other setting.</p>
 <p>Or in the game: F12, then Audio, then Loudness. There, a change is heard at once: you can turn Loudness on or off and move the target while the table plays. The level slides to its new value in a fraction of a second, without a click.</p>
-<p>Under the two settings, the page shows what was measured for the table so far, and the gain each source gets from it. <em>Reset Loudness Measurements</em> forgets all of it: the sources go back to their own level, and the table is learned again while you play, as if it had never been played.</p>
+<p>Under the two settings, the page shows what was measured for the table so far, and the gain each source gets from it. For a ROM turned down beforehand, it says so until 30 seconds of it were measured. <em>Reset Loudness Measurements</em> forgets all of it: the sources go back to their own level, a loud ROM to its known level, and the table is learned again while you play, as if it had never been played.</p>
 <p>Turning Loudness off and on again during a game makes it use what this game has measured so far, on top of the games before.</p>
 <p>While Loudness is on, the gain of each source (the <code>AudioSource.….Gain</code> keys, the sliders of the Audio page) is not used: Loudness sets the level of the sources. The two main volumes, backglass and playfield, work as before.</p>
 <p>−28 LUFS is low on purpose. Turn the amplifier of the cabinet up once, and leave it there.</p>
@@ -1383,7 +1387,7 @@ LoudnessTarget = -28</code></pre>
 <p>At −28, 630 of these ROMs are turned down and 150 are turned up. For 90 % of them a second source at the same level still fits under full scale, even when both peak together.</p>
 
 <h2 id="file">The measurement file</h2>
-<p>Each table has its own, in its <code>user</code> folder. This is the one of Monster Bash played with a PuP pack: the pack, the ROM and the mechanical sounds of the table each have their section.</p>
+<p>Each table has its own, in its <code>user</code> folder. This is the one of Monster Bash after two games with a PuP pack: the pack, the ROM and the mechanical sounds of the table each have their section.</p>
 <pre><code>Attack from Mars (Bally 1995)/
 └── user/
     └── Attack from Mars (Bally 1995).loudness.ini</code></pre>
@@ -1391,34 +1395,40 @@ LoudnessTarget = -28</code></pre>
 Version = 1
 
 [PUP]
-Peak = 0.460827
-Loudness = -27.85
-Blocks = 0:4 1:4 2:1 3:4 4:4 5:3 6:4 7:1 …
+Peak = 0.036351
+Peaks = 0.036351:56.0 0.036298:43.7
+Loudness = -44.25
+Blocks = 5:1 6:4 7:1 8:2 10:1 11:1 13:1 14:1 …
 
 [PinMAME]
-Peak = 0.112043
-Loudness = -37.28
-Blocks = 4:1 14:1 24:1 55:1 118:1 150:1 151:1 …
+Peak = 0.075892
+Peaks = 0.072036:73.8 0.075892:73.9
+Loudness = -37.82
+Blocks = 225:1 232:1 234:1 235:1 237:1 248:1 …
 
 [Playfield]
-Peak = 2.137691
-Loudness = -15.97
-Blocks = 6:1 20:1 23:2 30:2 33:1 37:1 38:2 …</code></pre>
+Peak = 1.982179
+Peaks = 1.982179:59.1 1.958929:67.6
+Loudness = -17.13
+Blocks = 55:1 63:1 66:1 74:1 91:1 96:1 102:1 …</code></pre>
 <p>And the one of Cactus Canyon Continued, a P-ROC game: the game takes the place of the ROM.</p>
 <pre><code>[Loudness]
 Version = 1
 
 [Playfield]
-Peak = 2.443580
-Loudness = -18.55
-Blocks = 1:1 6:1 7:1 8:1 9:1 12:2 13:1 14:1 …
+Peak = 2.007432
+Peaks = 1.838463:74.9 2.007432:70.6
+Loudness = -18.70
+Blocks = 3:2 4:1 5:1 6:1 11:1 18:1 19:1 21:1 …
 
 [PyProcGame]
 Peak = 0.980021
-Loudness = -9.59
-Blocks = 101:1 178:1 203:1 204:1 217:2 219:1 …</code></pre>
+Peaks = 0.980012:90.2 0.980021:90.1
+Loudness = -9.02
+Blocks = 224:1 235:3 240:1 269:1 277:1 281:1 …</code></pre>
 <p>A section carries the name of its source: <code>PinMAME</code> for the ROM, <code>AltSound</code> for an AltSound pack, <code>PUP</code> for a PuP pack, <code>PyProcGame</code> for a P-ROC game, <code>Playfield</code> for the mechanical sounds of the table, and <code>Backglass</code> for what the table itself plays on the backglass speakers, music included.</p>
 <p><code>Loudness</code> is there for you to read. VPX works from <code>Blocks</code>, the number of 0.4 s slices heard at each level, which is what lets the games of a table add up. <code>Peak</code> is the highest sample, where 1 is full scale.</p>
+<p><code>Peaks</code> is the highest sample of each game the file remembers, with the seconds of sound that game brought: two games here. The file remembers 30 minutes of sound per source. Past that, each new game makes the older ones count a little less, and their peaks are dropped in turn. So a source whose level changed, because you changed the volume in the menu of the game or installed another pack, finds its gain again over the next games.</p>
 <p>To measure a table again from the start, for instance after installing another PuP or AltSound pack, use <em>Reset Loudness Measurements</em> in the Audio page (F12). Deleting the file while VPX is closed does the same.</p>
 
 <h2 id="quiet-roms">Very quiet ROMs</h2>
@@ -1461,7 +1471,7 @@ Blocks = 101:1 178:1 203:1 204:1 217:2 219:1 …</code></pre>
 <p>Whitestar boards such as Apollo 13's follow no common rule: two games share one, Apollo 13 has another. Each game has to be measured once before this can be done for it, and that is not done yet. PinMAME looks at Loudness when a game starts: turned on or off during a game, Loudness changes this at the next start only.</p>
 
 <h2 id="not-yet">What it does not do yet</h2>
-<ul><li>A table never played starts at its own level: a source is only levelled once 30 seconds of it were heard. The limiter is on from the start.</li><li>In VR, sound goes through the spatial path: the sources are neither measured nor levelled there. Only the limiter acts.</li><li>The haptic output is left alone.</li><li>When backglass and playfield go to the same speakers, each output is limited on its own, and the system adds them up after VPX.</li><li>A very quiet ROM is turned up a lot (Apollo 13: +26 dB on its table), and what its 16-bit output dropped comes up with it. PinMAME avoids that on DCS and Pinball 2000 boards (see <em>Very quiet ROMs</em>), not yet on Whitestar boards like Apollo 13's. It was measured, in games too, but nobody has listened to it yet.</li><li>Windows is still to be tried. On Linux, a cabinet with 7.1 sound (SSF) was measured, not listened to.</li></ul>
+<ul><li>A table never played starts at its own level, loud ROMs apart: a source is only levelled once 30 seconds of it were heard. The limiter is on from the start.</li><li>In VR, sound goes through the spatial path: the sources are neither measured nor levelled there. Only the limiter acts.</li><li>The haptic output is left alone.</li><li>When backglass and playfield go to the same speakers, each output is limited on its own, and the system adds them up after VPX.</li><li>A very quiet ROM is turned up a lot (Apollo 13: +26 dB on its table), and what its 16-bit output dropped comes up with it. PinMAME avoids that on DCS and Pinball 2000 boards (see <em>Very quiet ROMs</em>), not yet on Whitestar boards like Apollo 13's. It was measured, in games too, but nobody has listened to it yet.</li><li>On Windows, two tables were played in a virtual machine without a sound card. On Linux, a cabinet with 7.1 sound (SSF) was measured, not listened to.</li></ul>
 
 <h2 id="tables">The tables measured, one by one</h2>
 <p>The same measurements, one line per source, from the quietest to the loudest. The ring is the level of the first game, when nothing was known about the table. The dot is the level of the second game, played with the gains the first game gave.</p>
@@ -4733,7 +4743,7 @@ Blocks = 101:1 178:1 203:1 204:1 217:2 219:1 …</code></pre>
 </svg></div><figcaption>Levels in LUFS, measured by VPX with a ball in play. Further right is louder, and 1 LU is 1 dB.</figcaption></figure></div>
 
 <h2 id="code">In the code</h2>
-<ul class="files"><li><code>src/audio/LoudnessNormalizer</code><span>one bus per lane: measures it, applies its gain, keeps the file</span></li><li><code>src/audio/LoudnessMeter</code><span>the BS.1770 measurement, kept as a histogram that adds up</span></li><li><code>src/audio/OutputLimiter</code><span>the limiter and the counters of each output</span></li><li><code>src/core/GameSession.cpp</code><span>starts and ends the measurement with the table</span></li><li><code>src/core/player.cpp</code><span>tells when a ball is in play, has the gains of a first game worked out once a second, applies a setting changed during a game</span></li><li><code>plugins/pinmame/PinMAMEPlugin.cpp</code><span>asks VPX whether Loudness is on (AudioLaneMixer answers), and then has DCS and Pinball 2000 boards play at their loudest volume</span></li><li><code>src/ui/live/ingameui/AudioSettingsPage</code><span>the Loudness section of the Audio page</span></li><li><code>tests/audio/test-loudness.cpp</code><span>the tests</span></li></ul>
+<ul class="files"><li><code>src/audio/LoudnessNormalizer</code><span>one bus per lane: measures it, applies its gain, keeps the file</span></li><li><code>src/audio/LoudnessMeter</code><span>the BS.1770 measurement, kept as a histogram that adds up</span></li><li><code>src/audio/OutputLimiter</code><span>the limiter and the counters of each output</span></li><li><code>src/audio/LoudnessCatalog</code><span>the level known beforehand for the ROM of 2,206 PinMAME games, generated by tools/loudness-catalog.py</span></li><li><code>src/core/AudioLaneMixer.cpp</code><span>gives Loudness the known level of the game that starts</span></li><li><code>src/core/GameSession.cpp</code><span>starts and ends the measurement with the table</span></li><li><code>src/core/player.cpp</code><span>tells when a ball is in play, has the gains of a first game worked out once a second, applies a setting changed during a game</span></li><li><code>plugins/pinmame/PinMAMEPlugin.cpp</code><span>asks VPX whether Loudness is on (AudioLaneMixer answers), and then has DCS and Pinball 2000 boards play at their loudest volume</span></li><li><code>src/ui/live/ingameui/AudioSettingsPage</code><span>the Loudness section of the Audio page</span></li><li><code>tests/audio/test-loudness.cpp</code><span>the tests</span></li></ul>
 </main>
 <script>
 (function () {
