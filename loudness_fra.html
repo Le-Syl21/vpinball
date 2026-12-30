@@ -48,6 +48,8 @@ figure { margin: 22px 0 22px; }
 .plate { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 18px 14px; overflow-x: auto; }
 .plate svg { display: block; width: 100%; min-width: 540px; height: auto; }
 .plate svg.fit { min-width: 0; max-width: 400px; }
+.plate svg.nw { display: none; min-width: 0; }
+@media (max-width: 620px) { .plate svg.wd { display: none; } .plate svg.nw { display: block; } }
 figcaption { font-size: 0.88rem; color: var(--muted); margin-top: 8px; max-width: 40rem; }
 .tablewrap { overflow-x: auto; max-width: 40rem; margin: 0 0 14px; }
 table { border-collapse: collapse; width: 100%; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
@@ -60,10 +62,10 @@ th { font-weight: 600; color: var(--muted); font-size: 0.85rem; }
 
 /* Diagrams */
 svg text { font-family: inherit; fill: var(--ink); }
-svg .t { font-size: 13.5px; } svg .ts { font-size: 12px; } svg .tb { font-weight: 600; }
+svg .t { font-size: 13.5px; } svg .ts { font-size: 12px; } svg .tl { font-size: 11.5px; } svg .tb { font-weight: 600; }
 svg .tm { fill: var(--muted); } svg .ta { fill: var(--accent); font-weight: 600; } svg .tw { fill: var(--accent-ink); font-weight: 600; }
 svg .mono { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; font-size: 12.5px; }
-svg .grid { stroke: var(--rule); stroke-width: 1; }
+svg .grid { stroke: var(--rule); stroke-width: 1; } svg .plain { fill: var(--surface); }
 svg .target { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; }
 svg .band { fill: var(--accent); opacity: 0.12; }
 svg .move { stroke-width: 2; } svg .move.up, svg .ring.up { stroke: var(--up); } svg .move.down, svg .ring.down { stroke: var(--down); }
@@ -98,104 +100,171 @@ svg .gainline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linej
 <p class="note"><strong>Prototype.</strong> Loudness n'existe que dans le fork <a href="https://github.com/Le-Syl21/vpinball/tree/loudness">Le-Syl21/vpinball</a> et dans <a href="https://github.com/Le-Syl21/vpinball/releases">ses versions compilées</a>, où il est éteint tant que tu ne l'allumes pas. Il ne fait pas partie de VPX 10.9.0. Il a été essayé sur macOS en stéréo et sur un cabinet Linux en 7.1, par la mesure seulement : personne ne l'a encore écouté, et la vitesse à laquelle une table rejoint son niveau pendant sa première partie reste à régler à l'oreille.</p>
 
 <h2 id="change">Ce que ça change</h2>
-<p>Sept jeux ont été joués deux fois par un robot, 4 min 30 à chaque fois, avec une cible de −28 LUFS. Chaque ligne ci-dessous est une source audio d'un jeu : l'anneau est le niveau auquel elle jouait, le point est celui auquel elle joue avec Loudness.</p>
-<figure><div class="plate"><svg viewBox="0 0 760 532" role="img" aria-label="Ce que ça change">
-<line class="grid" x1="250" y1="38" x2="250" y2="488"/>
-<text class="ts tm" x="250" y="32" text-anchor="middle">−60</text>
-<line class="grid" x1="339.1" y1="38" x2="339.1" y2="488"/>
-<text class="ts tm" x="339.1" y="32" text-anchor="middle">−50</text>
-<line class="grid" x1="428.2" y1="38" x2="428.2" y2="488"/>
-<text class="ts tm" x="428.2" y="32" text-anchor="middle">−40</text>
-<line class="grid" x1="517.3" y1="38" x2="517.3" y2="488"/>
-<text class="ts tm" x="517.3" y="32" text-anchor="middle">−30</text>
-<line class="grid" x1="606.4" y1="38" x2="606.4" y2="488"/>
-<text class="ts tm" x="606.4" y="32" text-anchor="middle">−20</text>
-<line class="grid" x1="695.5" y1="38" x2="695.5" y2="488"/>
-<text class="ts tm" x="695.5" y="32" text-anchor="middle">−10</text>
-<text class="ts tm" x="250" y="14">← moins fort</text>
-<text class="ts tm" x="740" y="14" text-anchor="end">plus fort →</text>
-<line class="target" x1="535.1" y1="38" x2="535.1" y2="488"/>
-<text class="ts ta" x="535.1" y="14" text-anchor="middle">cible −28</text>
-<text class="t tb" x="0" y="66">ROM, packs PuP, jeux P-ROC</text>
-<text class="ts tm" x="740" y="66" text-anchor="end">44,7 LU d'écart, puis 3,0</text>
-<rect class="band" x="515.6" y="76" width="40.7" height="194" rx="7"/>
-<text class="t" x="0" y="96.5">Apollo 13</text>
-<text class="ts tm" x="236" y="96.5" text-anchor="end">ROM</text>
-<line class="move up" x1="307.7" y1="92" x2="539.5" y2="92"/>
-<circle class="ring up" cx="301.7" cy="92" r="5"/>
-<circle class="dot up" cx="539.5" cy="92" r="5"/>
-<text class="t" x="0" y="120.5">Attack from Mars</text>
-<text class="ts tm" x="236" y="120.5" text-anchor="end">ROM</text>
-<line class="move up" x1="441.3" y1="116" x2="536.9" y2="116"/>
-<circle class="ring up" cx="435.3" cy="116" r="5"/>
-<circle class="dot up" cx="536.9" cy="116" r="5"/>
-<text class="t" x="0" y="144.5">Medieval Madness</text>
-<text class="ts tm" x="236" y="144.5" text-anchor="end">ROM</text>
-<line class="move up" x1="448.4" y1="140" x2="549.3" y2="140"/>
-<circle class="ring up" cx="442.4" cy="140" r="5"/>
-<circle class="dot up" cx="549.3" cy="140" r="5"/>
-<text class="t" x="0" y="168.5">Monster Bash</text>
-<text class="ts tm" x="236" y="168.5" text-anchor="end">ROM</text>
-<line class="move up" x1="453.8" y1="164" x2="547.6" y2="164"/>
-<circle class="ring up" cx="447.8" cy="164" r="5"/>
-<circle class="dot up" cx="547.6" cy="164" r="5"/>
-<text class="t" x="0" y="192.5">Monster Bash</text>
-<text class="ts tm" x="236" y="192.5" text-anchor="end">pack PuP</text>
-<line class="move down" x1="534.4" y1="188" x2="522.6" y2="188"/>
-<circle class="ring down" cx="540.4" cy="188" r="5"/>
-<circle class="dot down" cx="522.6" cy="188" r="5"/>
-<text class="t" x="0" y="216.5">Batman (Data East)</text>
-<text class="ts tm" x="236" y="216.5" text-anchor="end">ROM</text>
-<line class="move down" x1="623.5" y1="212" x2="533.3" y2="212"/>
-<circle class="ring down" cx="629.5" cy="212" r="5"/>
-<circle class="dot down" cx="533.3" cy="212" r="5"/>
-<text class="t" x="0" y="240.5">Naruto Pinball</text>
-<text class="ts tm" x="236" y="240.5" text-anchor="end">pack PuP</text>
-<line class="move down" x1="658.3" y1="236" x2="536.9" y2="236"/>
-<circle class="ring down" cx="664.3" cy="236" r="5"/>
-<circle class="dot down" cx="536.9" cy="236" r="5"/>
-<text class="t" x="0" y="264.5">Cactus Canyon Continued</text>
-<text class="ts tm" x="236" y="264.5" text-anchor="end">jeu P-ROC</text>
-<line class="move down" x1="693.9" y1="260" x2="534.2" y2="260"/>
-<circle class="ring down" cx="699.9" cy="260" r="5"/>
-<circle class="dot down" cx="534.2" cy="260" r="5"/>
-<text class="t tb" x="0" y="306">Sons mécaniques de la table</text>
-<text class="ts tm" x="740" y="306" text-anchor="end">8,5 LU d'écart, puis 3,5</text>
-<rect class="band" x="521.9" y="316" width="45.2" height="170" rx="7"/>
-<text class="t" x="0" y="336.5">Naruto Pinball</text>
-<line class="move down" x1="572.7" y1="332" x2="548.5" y2="332"/>
-<circle class="ring down" cx="578.7" cy="332" r="5"/>
-<circle class="dot down" cx="548.5" cy="332" r="5"/>
-<text class="t" x="0" y="360.5">Apollo 13</text>
-<line class="move down" x1="589.7" y1="356" x2="560" y2="356"/>
-<circle class="ring down" cx="595.7" cy="356" r="5"/>
-<circle class="dot down" cx="560" cy="356" r="5"/>
-<text class="t" x="0" y="384.5">Medieval Madness</text>
-<line class="move down" x1="612.8" y1="380" x2="541.3" y2="380"/>
-<circle class="ring down" cx="618.8" cy="380" r="5"/>
-<circle class="dot down" cx="541.3" cy="380" r="5"/>
-<text class="t" x="0" y="408.5">Cactus Canyon Continued</text>
-<line class="move down" x1="616.4" y1="404" x2="528.9" y2="404"/>
-<circle class="ring down" cx="622.4" cy="404" r="5"/>
-<circle class="dot down" cx="528.9" cy="404" r="5"/>
-<text class="t" x="0" y="432.5">Attack from Mars</text>
-<line class="move down" x1="619.1" y1="428" x2="533.3" y2="428"/>
-<circle class="ring down" cx="625.1" cy="428" r="5"/>
-<circle class="dot down" cx="533.3" cy="428" r="5"/>
-<text class="t" x="0" y="456.5">Monster Bash</text>
-<line class="move down" x1="635.1" y1="452" x2="536" y2="452"/>
-<circle class="ring down" cx="641.1" cy="452" r="5"/>
-<circle class="dot down" cx="536" cy="452" r="5"/>
-<text class="t" x="0" y="480.5">Batman (Data East)</text>
-<line class="move down" x1="648.5" y1="476" x2="530.6" y2="476"/>
-<circle class="ring down" cx="654.5" cy="476" r="5"/>
-<circle class="dot down" cx="530.6" cy="476" r="5"/>
-<circle class="ring nt" cx="8" cy="516" r="5"/><text class="ts tm" x="20" y="520">sans Loudness</text>
-<circle class="dot nt" cx="188" cy="516" r="5"/><text class="ts tm" x="200" y="520">avec Loudness</text>
-<line class="move up" x1="360" y1="516" x2="384" y2="516"/><text class="ts tm" x="392" y="520">monté</text>
-<line class="move down" x1="500" y1="516" x2="524" y2="516"/><text class="ts tm" x="532" y="520">baissé</text>
-</svg></div><figcaption>Niveaux en LUFS, mesurés par VPX bille en jeu. Plus à droite, c'est plus fort, et 1 LU vaut 1 dB.</figcaption></figure>
-<p>Entre les ROM, les packs PuP et les jeux P-ROC, l'écart est passé de 44,7 LU à 3,0 LU. Entre les sons mécaniques des tables, de 8,5 LU à 3,5 LU. Ce qui reste, c'est ce qui change d'une courte partie à l'autre sur une même table.</p>
+<p>11 tables ont été jouées deux fois par un robot, avec une cible de −28 LUFS : sept d'entre elles 4 min 30 à chaque fois, avec toutes les sortes de sources, les autres 2 minutes pendant un balayage de la collection d'un pincab, qui continue. Chaque marque ci-dessous est une source audio d'une table : un anneau là où elle jouait, un point là où elle joue avec Loudness.</p>
+<figure><div class="plate"><svg class="wd" viewBox="0 0 760 398" role="img" aria-label="Ce que ça change">
+<text class="t tb" x="0" y="18">ROM, packs PuP, jeux P-ROC</text>
+<text class="ts tm" x="736" y="18" text-anchor="end">12 sources, 44,7 LU d'écart, puis 3,0</text>
+<text class="ts tm" x="24" y="42">comme les tables jouent</text>
+<line class="axis" x1="24" y1="75.4" x2="736" y2="75.4"/>
+<circle class="ring up" cx="92.8" cy="70" r="2.8"/>
+<circle class="ring up" cx="270.8" cy="70" r="2.8"/>
+<circle class="ring up" cx="280.3" cy="70" r="2.8"/>
+<circle class="ring up" cx="287.4" cy="62" r="2.8"/>
+<circle class="ring down" cx="410.9" cy="70" r="2.8"/>
+<circle class="ring down" cx="476.1" cy="70" r="2.8"/>
+<circle class="ring down" cx="522.4" cy="70" r="2.8"/>
+<circle class="ring down" cx="522.4" cy="62" r="2.8"/>
+<circle class="ring down" cx="529.5" cy="54" r="2.8"/>
+<circle class="ring down" cx="556.8" cy="70" r="2.8"/>
+<circle class="ring down" cx="575.8" cy="70" r="2.8"/>
+<circle class="ring down" cx="623.3" cy="70" r="2.8"/>
+<text class="ts tm" x="24" y="96">avec Loudness</text>
+<line class="axis" x1="24" y1="169.4" x2="736" y2="169.4"/>
+<circle class="dot down" cx="387.1" cy="164" r="3.4"/>
+<circle class="dot down" cx="400.2" cy="164" r="3.4"/>
+<circle class="dot down" cx="401.4" cy="156" r="3.4"/>
+<circle class="dot down" cx="402.5" cy="148" r="3.4"/>
+<circle class="dot down" cx="403.7" cy="140" r="3.4"/>
+<circle class="dot up" cx="406.1" cy="132" r="3.4"/>
+<circle class="dot down" cx="406.1" cy="124" r="3.4"/>
+<circle class="dot down" cx="406.1" cy="116" r="3.4"/>
+<circle class="dot down" cx="407.3" cy="108" r="3.4"/>
+<circle class="dot up" cx="409.7" cy="164" r="3.4"/>
+<circle class="dot up" cx="420.3" cy="164" r="3.4"/>
+<circle class="dot up" cx="422.7" cy="156" r="3.4"/>
+<line class="target" x1="403.7" y1="28" x2="403.7" y2="172"/>
+<text class="ts ta" x="409.7" y="42">cible −28</text>
+<text class="ts tm" x="24" y="186" text-anchor="middle">−60</text>
+<text class="ts tm" x="142.7" y="186" text-anchor="middle">−50</text>
+<text class="ts tm" x="261.3" y="186" text-anchor="middle">−40</text>
+<text class="ts tm" x="380" y="186" text-anchor="middle">−30</text>
+<text class="ts tm" x="498.7" y="186" text-anchor="middle">−20</text>
+<text class="ts tm" x="617.3" y="186" text-anchor="middle">−10</text>
+<text class="ts tm" x="736" y="186" text-anchor="middle">0</text>
+<text class="t tb" x="0" y="218">Sons mécaniques de la table</text>
+<text class="ts tm" x="736" y="218" text-anchor="end">11 sources, 8,5 LU d'écart, puis 3,5</text>
+<text class="ts tm" x="24" y="242">comme les tables jouent</text>
+<line class="axis" x1="24" y1="267.4" x2="736" y2="267.4"/>
+<circle class="ring down" cx="461.9" cy="262" r="2.8"/>
+<circle class="ring down" cx="484.4" cy="262" r="2.8"/>
+<circle class="ring down" cx="499.9" cy="262" r="2.8"/>
+<circle class="ring down" cx="508.2" cy="262" r="2.8"/>
+<circle class="ring down" cx="515.3" cy="254" r="2.8"/>
+<circle class="ring down" cx="520" cy="262" r="2.8"/>
+<circle class="ring down" cx="523.6" cy="254" r="2.8"/>
+<circle class="ring down" cx="531.9" cy="262" r="2.8"/>
+<circle class="ring down" cx="544.9" cy="262" r="2.8"/>
+<circle class="ring down" cx="562.7" cy="262" r="2.8"/>
+<circle class="ring down" cx="562.7" cy="254" r="2.8"/>
+<text class="ts tm" x="24" y="288">avec Loudness</text>
+<line class="axis" x1="24" y1="345.4" x2="736" y2="345.4"/>
+<circle class="dot down" cx="395.4" cy="340" r="3.4"/>
+<circle class="dot down" cx="397.8" cy="332" r="3.4"/>
+<circle class="dot down" cx="399" cy="324" r="3.4"/>
+<circle class="dot down" cx="401.4" cy="316" r="3.4"/>
+<circle class="dot down" cx="402.5" cy="308" r="3.4"/>
+<circle class="dot down" cx="403.7" cy="340" r="3.4"/>
+<circle class="dot down" cx="404.9" cy="300" r="3.4"/>
+<circle class="dot down" cx="408.5" cy="332" r="3.4"/>
+<circle class="dot down" cx="412" cy="340" r="3.4"/>
+<circle class="dot down" cx="421.5" cy="340" r="3.4"/>
+<circle class="dot down" cx="437" cy="340" r="3.4"/>
+<line class="target" x1="403.7" y1="228" x2="403.7" y2="348"/>
+<text class="ts ta" x="409.7" y="242">cible −28</text>
+<text class="ts tm" x="24" y="362" text-anchor="middle">−60</text>
+<text class="ts tm" x="142.7" y="362" text-anchor="middle">−50</text>
+<text class="ts tm" x="261.3" y="362" text-anchor="middle">−40</text>
+<text class="ts tm" x="380" y="362" text-anchor="middle">−30</text>
+<text class="ts tm" x="498.7" y="362" text-anchor="middle">−20</text>
+<text class="ts tm" x="617.3" y="362" text-anchor="middle">−10</text>
+<text class="ts tm" x="736" y="362" text-anchor="middle">0</text>
+<circle class="ring nt" cx="8" cy="386" r="4.5"/><text class="ts tm" x="20" y="390">sans Loudness</text>
+<circle class="dot nt" cx="188" cy="386" r="4.5"/><text class="ts tm" x="200" y="390">avec Loudness</text>
+<circle class="dot up" cx="366" cy="386" r="4.5"/><text class="ts tm" x="378" y="390">monté</text>
+<circle class="dot down" cx="506" cy="386" r="4.5"/><text class="ts tm" x="518" y="390">baissé</text>
+</svg><svg class="nw" viewBox="0 0 360 450.7" role="img" aria-label="Ce que ça change">
+<text class="t tb" x="0" y="18">ROM, packs PuP, jeux P-ROC</text>
+<text class="ts tm" x="0" y="35">12 sources, 44,7 LU d'écart, puis 3,0</text>
+<text class="ts tm" x="12" y="59">comme les tables jouent</text>
+<line class="axis" x1="12" y1="87.6" x2="348" y2="87.6"/>
+<circle class="ring up" cx="44.5" cy="82.9" r="2.1"/>
+<circle class="ring up" cx="128.5" cy="82.9" r="2.1"/>
+<circle class="ring up" cx="133" cy="76.3" r="2.1"/>
+<circle class="ring up" cx="136.3" cy="82.9" r="2.1"/>
+<circle class="ring down" cx="194.6" cy="82.9" r="2.1"/>
+<circle class="ring down" cx="225.4" cy="82.9" r="2.1"/>
+<circle class="ring down" cx="247.2" cy="82.9" r="2.1"/>
+<circle class="ring down" cx="247.2" cy="76.3" r="2.1"/>
+<circle class="ring down" cx="250.6" cy="69.6" r="2.1"/>
+<circle class="ring down" cx="263.4" cy="82.9" r="2.1"/>
+<circle class="ring down" cx="272.4" cy="82.9" r="2.1"/>
+<circle class="ring down" cx="294.8" cy="82.9" r="2.1"/>
+<text class="ts tm" x="12" y="108.9">avec Loudness</text>
+<line class="axis" x1="12" y1="177.4" x2="348" y2="177.4"/>
+<circle class="dot down" cx="183.4" cy="172.7" r="2.7"/>
+<circle class="dot down" cx="189.5" cy="166" r="2.7"/>
+<circle class="dot down" cx="190.1" cy="172.7" r="2.7"/>
+<circle class="dot down" cx="190.6" cy="159.4" r="2.7"/>
+<circle class="dot down" cx="191.2" cy="152.8" r="2.7"/>
+<circle class="dot up" cx="192.3" cy="146.1" r="2.7"/>
+<circle class="dot down" cx="192.3" cy="139.5" r="2.7"/>
+<circle class="dot down" cx="192.3" cy="132.8" r="2.7"/>
+<circle class="dot down" cx="192.9" cy="126.2" r="2.7"/>
+<circle class="dot up" cx="194" cy="119.6" r="2.7"/>
+<circle class="dot up" cx="199" cy="172.7" r="2.7"/>
+<circle class="dot up" cx="200.2" cy="166" r="2.7"/>
+<line class="target" x1="191.2" y1="45" x2="191.2" y2="180.7"/>
+<text class="ts ta" x="197.2" y="59">cible −28</text>
+<text class="ts tm" x="12" y="194.7" text-anchor="start">−60</text>
+<text class="ts tm" x="68" y="194.7" text-anchor="middle">−50</text>
+<text class="ts tm" x="124" y="194.7" text-anchor="middle">−40</text>
+<text class="ts tm" x="180" y="194.7" text-anchor="middle">−30</text>
+<text class="ts tm" x="236" y="194.7" text-anchor="middle">−20</text>
+<text class="ts tm" x="292" y="194.7" text-anchor="middle">−10</text>
+<text class="ts tm" x="348" y="194.7" text-anchor="end">0</text>
+<text class="t tb" x="0" y="226.7">Sons mécaniques de la table</text>
+<text class="ts tm" x="0" y="243.7">11 sources, 8,5 LU d'écart, puis 3,5</text>
+<text class="ts tm" x="12" y="267.7">comme les tables jouent</text>
+<line class="axis" x1="12" y1="296.3" x2="348" y2="296.3"/>
+<circle class="ring down" cx="218.6" cy="291.6" r="2.1"/>
+<circle class="ring down" cx="229.3" cy="291.6" r="2.1"/>
+<circle class="ring down" cx="236.6" cy="291.6" r="2.1"/>
+<circle class="ring down" cx="240.5" cy="285" r="2.1"/>
+<circle class="ring down" cx="243.8" cy="291.6" r="2.1"/>
+<circle class="ring down" cx="246.1" cy="278.3" r="2.1"/>
+<circle class="ring down" cx="247.8" cy="285" r="2.1"/>
+<circle class="ring down" cx="251.7" cy="291.6" r="2.1"/>
+<circle class="ring down" cx="257.8" cy="285" r="2.1"/>
+<circle class="ring down" cx="266.2" cy="291.6" r="2.1"/>
+<circle class="ring down" cx="266.2" cy="285" r="2.1"/>
+<text class="ts tm" x="12" y="317.6">avec Loudness</text>
+<line class="axis" x1="12" y1="379.4" x2="348" y2="379.4"/>
+<circle class="dot down" cx="187.3" cy="374.7" r="2.7"/>
+<circle class="dot down" cx="188.4" cy="368.1" r="2.7"/>
+<circle class="dot down" cx="189" cy="361.4" r="2.7"/>
+<circle class="dot down" cx="190.1" cy="354.8" r="2.7"/>
+<circle class="dot down" cx="190.6" cy="348.2" r="2.7"/>
+<circle class="dot down" cx="191.2" cy="341.5" r="2.7"/>
+<circle class="dot down" cx="191.8" cy="334.9" r="2.7"/>
+<circle class="dot down" cx="193.4" cy="328.2" r="2.7"/>
+<circle class="dot down" cx="195.1" cy="374.7" r="2.7"/>
+<circle class="dot down" cx="199.6" cy="368.1" r="2.7"/>
+<circle class="dot down" cx="206.9" cy="374.7" r="2.7"/>
+<line class="target" x1="191.2" y1="253.7" x2="191.2" y2="382.7"/>
+<text class="ts ta" x="197.2" y="267.7">cible −28</text>
+<text class="ts tm" x="12" y="396.7" text-anchor="start">−60</text>
+<text class="ts tm" x="68" y="396.7" text-anchor="middle">−50</text>
+<text class="ts tm" x="124" y="396.7" text-anchor="middle">−40</text>
+<text class="ts tm" x="180" y="396.7" text-anchor="middle">−30</text>
+<text class="ts tm" x="236" y="396.7" text-anchor="middle">−20</text>
+<text class="ts tm" x="292" y="396.7" text-anchor="middle">−10</text>
+<text class="ts tm" x="348" y="396.7" text-anchor="end">0</text>
+<circle class="ring nt" cx="8" cy="420.7" r="4.5"/><text class="ts tm" x="20" y="424.7">sans Loudness</text>
+<circle class="dot nt" cx="178" cy="420.7" r="4.5"/><text class="ts tm" x="190" y="424.7">avec Loudness</text>
+<circle class="dot up" cx="8" cy="438.7" r="4.5"/><text class="ts tm" x="20" y="442.7">monté</text>
+<circle class="dot down" cx="178" cy="438.7" r="4.5"/><text class="ts tm" x="190" y="442.7">baissé</text>
+</svg></div><figcaption>Chaque marque est une source sonore d'une table, 11 tables en tout. Niveaux en LUFS, mesurés par VPX bille en jeu. Plus à droite, c'est plus fort, et 1 LU vaut 1 dB. <a href="#tables">Les tables, une par une</a>.</figcaption></figure>
+<p>Entre les ROM, les packs PuP et les jeux P-ROC, l'écart est passé de 44,7 LU à 3,0 LU, et 12 sur 12 sont à moins de 2 LU de la cible. Entre les sons mécaniques des tables, de 8,5 LU à 3,5 LU, avec 10 sur 11 à moins de 2 LU. Ce qui reste, c'est ce qui change d'une courte partie à l'autre sur une même table.</p>
 
 <h2 id="rules">Deux règles</h2>
 <h3>Un seul gain par source</h3>
@@ -450,7 +519,7 @@ Blocks = 101:1 178:1 203:1 204:1 217:2 219:1 …</code></pre>
 <h2 id="quiet-roms">Les ROM très faibles</h2>
 <p>Certaines cartes son ont leur propre volume, réglé par le jeu, et l'appliquent avant leur sortie 16 bits : les Williams DCS, les Pinball 2000, et les cartes Whitestar de Sega et Stern. À un réglage faible, la sortie n'utilise qu'une petite partie des 16 bits. Apollo 13 sort d'usine au niveau 3 sur 31 : ses sons culminent vers 150 sur 32 768. Ce que la coupe à 16 bits retire est alors proche du son, et Loudness monte les deux ensemble.</p>
 <p>Quand Loudness est actif, le plugin PinMAME s'y prend autrement : il donne à la carte son volume le plus fort qui ne sature pas, quoi que demande le jeu, et ramène le son au volume demandé par le jeu, avec plus de précision que n'en a la carte. Le niveau ne change pas, et le volume réglé dans le jeu marche comme d'habitude : seul le bruit baisse. Il n'y a rien à régler : cela vient avec Loudness, dès la première partie. Sans Loudness, le jeu joue comme il a toujours joué.</p>
-<div class="tablewrap"><table><thead><tr><th>Apollo 13</th><th>Volume d'usine</th><th>Volume le plus fort</th></tr></thead><tbody><tr><td>Crête de ses quinze premiers sons, sur 32 768</td><td>98 à 262</td><td>3 805 à 11 392</td></tr><tr><td>Valeurs d'échantillon différentes dans le son <code>1E</code></td><td>155</td><td>4 718</td></tr><tr><td>Ce que la coupe à 16 bits retire, sous le son</td><td>35 dB</td><td>68 dB</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Apollo 13 (Sega 1995)</th><th>Volume d'usine</th><th>Volume le plus fort</th></tr></thead><tbody><tr><td>Crête de ses quinze premiers sons, sur 32 768</td><td>98 à 262</td><td>3 805 à 11 392</td></tr><tr><td>Valeurs d'échantillon différentes dans le son <code>1E</code></td><td>155</td><td>4 718</td></tr><tr><td>Ce que la coupe à 16 bits retire, sous le son</td><td>35 dB</td><td>68 dB</td></tr></tbody></table></div>
 <p>Ces chiffres viennent de PinMAME seul, lancé par rom2altsound ; la dernière ligne est comptée dans son émulation de la puce son. Sur deux enregistrements du son <code>1E</code>, la différence est légère et s'entend à volume élevé.</p>
 <p>Aujourd'hui c'est fait sur les cartes Williams DCS et Pinball 2000, dont les crans de volume suivent une règle connue. Le niveau ne bouge pas : 14 sons sur 15 sont sortis à moins de 0,1 dB de leur niveau au volume du jeu, et un à 0,3 dB en dessous (Attack from Mars, Star Trek: The Next Generation, Corvette, Revenge from Mars) ; en parties jouées sur un cabinet et sur un Mac, la ROM d'Attack from Mars et celle de Medieval Madness ont mesuré pareil des deux façons, à 0,6 dB près d'une partie à l'autre. Le bruit baisse : sur trois sons d'Attack from Mars à son volume d'usine, ce que l'arrondi de la carte ajoute était 45 à 52 dB sous le son au volume du jeu, et 66 à 68 dB sous le son de cette façon, ce qui est la limite de cette mesure.</p>
 <figure><div class="plate"><svg class="fit" viewBox="0 0 330 194" role="img" aria-label="Attack from Mars à son volume d'usine, trois de ses sons, un trait gris chacun. Le son joue au même niveau des deux façons. Le bruit d'arrondi de la carte est 16 à 23 dB plus bas avec la carte à son volume le plus fort, ou davantage : la mesure ne voit pas plus loin.">
@@ -486,6 +555,287 @@ Blocks = 101:1 178:1 203:1 204:1 217:2 219:1 …</code></pre>
 
 <h2 id="not-yet">Ce qu'il ne fait pas encore</h2>
 <ul><li>Une table jamais jouée démarre à son niveau d'origine : une source n'est mise à niveau qu'après 30 secondes entendues. Le limiteur, lui, est actif dès le début.</li><li>En VR, le son passe par le chemin spatial : les sources n'y sont ni mesurées ni mises à niveau. Seul le limiteur agit.</li><li>La sortie haptique n'est pas touchée.</li><li>Quand fronton et plateau vont sur les mêmes enceintes, chaque sortie est limitée de son côté, et c'est le système qui les additionne après VPX.</li><li>Une ROM très faible est beaucoup montée (Apollo 13 : +26 dB sur sa table), et ce que sa sortie 16 bits a retiré monte avec. PinMAME l'évite sur les cartes DCS et Pinball 2000 (voir <em>Les ROM très faibles</em>), pas encore sur les Whitestar comme celle d'Apollo 13. C'est mesuré, en partie aussi, mais personne ne l'a encore écouté.</li><li>Windows reste à essayer. Sous Linux, un cabinet en 7.1 (SSF) a été mesuré, pas écouté.</li></ul>
+
+<h2 id="tables">Les tables mesurées, une par une</h2>
+<p>Les mêmes mesures, une ligne par source, de la moins forte à la plus forte. L'anneau est le niveau de la première partie, quand rien n'était connu de la table. Le point est celui de la seconde partie, jouée avec les gains donnés par la première.</p>
+<figure><div class="plate"><svg class="wd" viewBox="0 0 760 724" role="img" aria-label="Les tables mesurées, une par une">
+<line class="grid" x1="280" y1="38" x2="280" y2="680"/>
+<text class="ts tm" x="280" y="32" text-anchor="middle">−60</text>
+<line class="grid" x1="356.7" y1="38" x2="356.7" y2="680"/>
+<text class="ts tm" x="356.7" y="32" text-anchor="middle">−50</text>
+<line class="grid" x1="433.3" y1="38" x2="433.3" y2="680"/>
+<text class="ts tm" x="433.3" y="32" text-anchor="middle">−40</text>
+<line class="grid" x1="510" y1="38" x2="510" y2="680"/>
+<text class="ts tm" x="510" y="32" text-anchor="middle">−30</text>
+<line class="grid" x1="586.7" y1="38" x2="586.7" y2="680"/>
+<text class="ts tm" x="586.7" y="32" text-anchor="middle">−20</text>
+<line class="grid" x1="663.3" y1="38" x2="663.3" y2="680"/>
+<text class="ts tm" x="663.3" y="32" text-anchor="middle">−10</text>
+<line class="grid" x1="740" y1="38" x2="740" y2="680"/>
+<text class="ts tm" x="740" y="32" text-anchor="middle">0</text>
+<text class="ts tm" x="280" y="14">← moins fort</text>
+<text class="ts tm" x="740" y="14" text-anchor="end">plus fort →</text>
+<line class="target" x1="525.3" y1="38" x2="525.3" y2="680"/>
+<text class="ts ta" x="525.3" y="14" text-anchor="middle">cible −28</text>
+<rect class="plain" x="0" y="50" width="760" height="28"/>
+<text class="t tb" x="0" y="66">ROM, packs PuP, jeux P-ROC</text>
+<text class="ts tm" x="740" y="66" text-anchor="end">12 sources, 44,7 LU d'écart, puis 3,0</text>
+<text class="t" x="0" y="96.5">Apollo 13 (Sega 1995)</text>
+<text class="ts tm" x="266" y="96.5" text-anchor="end">ROM</text>
+<line class="move up" x1="330.5" y1="92" x2="529.2" y2="92"/>
+<circle class="ring up" cx="324.5" cy="92" r="5"/>
+<circle class="dot up" cx="529.2" cy="92" r="5"/>
+<text class="t" x="0" y="120.5">Attack from Mars (Bally 1995)</text>
+<text class="ts tm" x="266" y="120.5" text-anchor="end">ROM</text>
+<line class="move up" x1="445.5" y1="116" x2="526.9" y2="116"/>
+<circle class="ring up" cx="439.5" cy="116" r="5"/>
+<circle class="dot up" cx="526.9" cy="116" r="5"/>
+<text class="t" x="0" y="144.5">Medieval Madness (Williams 1997)</text>
+<text class="ts tm" x="266" y="144.5" text-anchor="end">ROM</text>
+<line class="move up" x1="451.6" y1="140" x2="537.6" y2="140"/>
+<circle class="ring up" cx="445.6" cy="140" r="5"/>
+<circle class="dot up" cx="537.6" cy="140" r="5"/>
+<text class="t" x="0" y="168.5">Monster Bash (Williams 1998)</text>
+<text class="ts tm" x="266" y="168.5" text-anchor="end">ROM</text>
+<line class="move up" x1="456.2" y1="164" x2="536.1" y2="164"/>
+<circle class="ring up" cx="450.2" cy="164" r="5"/>
+<circle class="dot up" cx="536.1" cy="164" r="5"/>
+<text class="t" x="0" y="192.5">Monster Bash (Williams 1998)</text>
+<text class="ts tm" x="266" y="192.5" text-anchor="end">pack PuP</text>
+<line class="move down" x1="523.9" y1="188" x2="514.6" y2="188"/>
+<circle class="ring down" cx="529.9" cy="188" r="5"/>
+<circle class="dot down" cx="514.6" cy="188" r="5"/>
+<text class="t" x="0" y="216.5">Laser War (Data East 1987)</text>
+<text class="ts tm" x="266" y="216.5" text-anchor="end">ROM</text>
+<line class="move down" x1="566.1" y1="212" x2="523" y2="212"/>
+<circle class="ring down" cx="572.1" cy="212" r="5"/>
+<circle class="dot down" cx="523" cy="212" r="5"/>
+<text class="t" x="0" y="240.5">Hollywood Heat (Gottlieb 1986)</text>
+<text class="ts tm" x="266" y="240.5" text-anchor="end">ROM</text>
+<line class="move down" x1="596" y1="236" x2="525.3" y2="236"/>
+<circle class="ring down" cx="602" cy="236" r="5"/>
+<circle class="dot down" cx="525.3" cy="236" r="5"/>
+<text class="t" x="0" y="264.5">Gold Mine (Williams 1988)</text>
+<text class="ts tm" x="266" y="264.5" text-anchor="end">ROM</text>
+<line class="move down" x1="596" y1="260" x2="527.6" y2="260"/>
+<circle class="ring down" cx="602" cy="260" r="5"/>
+<circle class="dot down" cx="527.6" cy="260" r="5"/>
+<text class="t" x="0" y="288.5">Batman (Data East 1991)</text>
+<text class="ts tm" x="266" y="288.5" text-anchor="end">ROM</text>
+<line class="move down" x1="600.6" y1="284" x2="523.8" y2="284"/>
+<circle class="ring down" cx="606.6" cy="284" r="5"/>
+<circle class="dot down" cx="523.8" cy="284" r="5"/>
+<text class="t" x="0" y="312.5">Dennis Lillee's Howzat! (Hankin 1980)</text>
+<text class="ts tm" x="266" y="312.5" text-anchor="end">ROM</text>
+<line class="move down" x1="618.2" y1="308" x2="526.9" y2="308"/>
+<circle class="ring down" cx="624.2" cy="308" r="5"/>
+<circle class="dot down" cx="526.9" cy="308" r="5"/>
+<text class="t" x="0" y="336.5">Naruto Pinball (Original 2024)</text>
+<text class="ts tm" x="266" y="336.5" text-anchor="end">pack PuP</text>
+<line class="move down" x1="630.5" y1="332" x2="526.9" y2="332"/>
+<circle class="ring down" cx="636.5" cy="332" r="5"/>
+<circle class="dot down" cx="526.9" cy="332" r="5"/>
+<text class="t" x="0" y="360.5">Cactus Canyon Continued (Original 2019)</text>
+<text class="ts tm" x="266" y="360.5" text-anchor="end">jeu P-ROC</text>
+<line class="move down" x1="661.2" y1="356" x2="524.6" y2="356"/>
+<circle class="ring down" cx="667.2" cy="356" r="5"/>
+<circle class="dot down" cx="524.6" cy="356" r="5"/>
+<rect class="plain" x="0" y="386" width="760" height="28"/>
+<text class="t tb" x="0" y="402">Sons mécaniques de la table</text>
+<text class="ts tm" x="740" y="402" text-anchor="end">11 sources, 8,5 LU d'écart, puis 3,5</text>
+<text class="t" x="0" y="432.5">Naruto Pinball (Original 2024)</text>
+<line class="move down" x1="556.9" y1="428" x2="536.8" y2="428"/>
+<circle class="ring down" cx="562.9" cy="428" r="5"/>
+<circle class="dot down" cx="536.8" cy="428" r="5"/>
+<text class="t" x="0" y="456.5">Apollo 13 (Sega 1995)</text>
+<line class="move down" x1="571.5" y1="452" x2="546.8" y2="452"/>
+<circle class="ring down" cx="577.5" cy="452" r="5"/>
+<circle class="dot down" cx="546.8" cy="452" r="5"/>
+<text class="t" x="0" y="480.5">Hollywood Heat (Gottlieb 1986)</text>
+<line class="move down" x1="581.4" y1="476" x2="522.3" y2="476"/>
+<circle class="ring down" cx="587.4" cy="476" r="5"/>
+<circle class="dot down" cx="522.3" cy="476" r="5"/>
+<text class="t" x="0" y="504.5">Dennis Lillee's Howzat! (Hankin 1980)</text>
+<line class="move down" x1="586.8" y1="500" x2="524.6" y2="500"/>
+<circle class="ring down" cx="592.8" cy="500" r="5"/>
+<circle class="dot down" cx="524.6" cy="500" r="5"/>
+<text class="t" x="0" y="528.5">Medieval Madness (Williams 1997)</text>
+<line class="move down" x1="591.4" y1="524" x2="530.7" y2="524"/>
+<circle class="ring down" cx="597.4" cy="524" r="5"/>
+<circle class="dot down" cx="530.7" cy="524" r="5"/>
+<text class="t" x="0" y="552.5">Cactus Canyon Continued (Original 2019)</text>
+<line class="move down" x1="594.5" y1="548" x2="520" y2="548"/>
+<circle class="ring down" cx="600.5" cy="548" r="5"/>
+<circle class="dot down" cx="520" cy="548" r="5"/>
+<text class="t" x="0" y="576.5">Attack from Mars (Bally 1995)</text>
+<line class="move down" x1="596.8" y1="572" x2="523.8" y2="572"/>
+<circle class="ring down" cx="602.8" cy="572" r="5"/>
+<circle class="dot down" cx="523.8" cy="572" r="5"/>
+<text class="t" x="0" y="600.5">Gold Mine (Williams 1988)</text>
+<line class="move down" x1="602.1" y1="596" x2="525.3" y2="596"/>
+<circle class="ring down" cx="608.1" cy="596" r="5"/>
+<circle class="dot down" cx="525.3" cy="596" r="5"/>
+<text class="t" x="0" y="624.5">Monster Bash (Williams 1998)</text>
+<line class="move down" x1="610.6" y1="620" x2="526.1" y2="620"/>
+<circle class="ring down" cx="616.6" cy="620" r="5"/>
+<circle class="dot down" cx="526.1" cy="620" r="5"/>
+<text class="t" x="0" y="648.5">Batman (Data East 1991)</text>
+<line class="move down" x1="622.1" y1="644" x2="521.5" y2="644"/>
+<circle class="ring down" cx="628.1" cy="644" r="5"/>
+<circle class="dot down" cx="521.5" cy="644" r="5"/>
+<text class="t" x="0" y="672.5">Laser War (Data East 1987)</text>
+<line class="move down" x1="622.1" y1="668" x2="528.4" y2="668"/>
+<circle class="ring down" cx="628.1" cy="668" r="5"/>
+<circle class="dot down" cx="528.4" cy="668" r="5"/>
+<circle class="ring nt" cx="8" cy="708" r="5"/><text class="ts tm" x="20" y="712">sans Loudness</text>
+<circle class="dot nt" cx="188" cy="708" r="5"/><text class="ts tm" x="200" y="712">avec Loudness</text>
+<circle class="dot up" cx="366" cy="708" r="5"/><text class="ts tm" x="378" y="712">monté</text>
+<circle class="dot down" cx="506" cy="708" r="5"/><text class="ts tm" x="518" y="712">baissé</text>
+</svg><svg class="nw" viewBox="0 0 360 885" role="img" aria-label="Les tables mesurées, une par une">
+<line class="grid" x1="12" y1="38" x2="12" y2="823"/>
+<text class="ts tm" x="12" y="32" text-anchor="start">−60</text>
+<line class="grid" x1="68" y1="38" x2="68" y2="823"/>
+<text class="ts tm" x="68" y="32" text-anchor="middle">−50</text>
+<line class="grid" x1="124" y1="38" x2="124" y2="823"/>
+<text class="ts tm" x="124" y="32" text-anchor="middle">−40</text>
+<line class="grid" x1="180" y1="38" x2="180" y2="823"/>
+<text class="ts tm" x="180" y="32" text-anchor="middle">−30</text>
+<line class="grid" x1="236" y1="38" x2="236" y2="823"/>
+<text class="ts tm" x="236" y="32" text-anchor="middle">−20</text>
+<line class="grid" x1="292" y1="38" x2="292" y2="823"/>
+<text class="ts tm" x="292" y="32" text-anchor="middle">−10</text>
+<line class="grid" x1="348" y1="38" x2="348" y2="823"/>
+<text class="ts tm" x="348" y="32" text-anchor="end">0</text>
+<text class="ts tm" x="12" y="14">← moins fort</text>
+<text class="ts tm" x="348" y="14" text-anchor="end">plus fort →</text>
+<line class="target" x1="191.2" y1="38" x2="191.2" y2="823"/>
+<text class="ts ta" x="191.2" y="14" text-anchor="middle">cible −28</text>
+<rect class="plain" x="0" y="50" width="360" height="42"/>
+<text class="t tb" x="0" y="66">ROM, packs PuP, jeux P-ROC</text>
+<text class="ts tm" x="0" y="83">12 sources, 44,7 LU d'écart, puis 3,0</text>
+<rect class="plain" x="0" y="94.5" width="360" height="15"/>
+<text class="tl" x="0" y="105.5">Apollo 13 (Sega 1995)</text>
+<line class="move up" x1="48.9" y1="116.5" x2="194" y2="116.5"/>
+<circle class="ring up" cx="44.5" cy="116.5" r="3.4"/>
+<circle class="dot up" cx="194" cy="116.5" r="3.4"/>
+<rect class="plain" x="0" y="123.5" width="360" height="15"/>
+<text class="tl" x="0" y="134.5">Attack from Mars (Bally 1995)</text>
+<line class="move up" x1="132.9" y1="145.5" x2="192.3" y2="145.5"/>
+<circle class="ring up" cx="128.5" cy="145.5" r="3.4"/>
+<circle class="dot up" cx="192.3" cy="145.5" r="3.4"/>
+<rect class="plain" x="0" y="152.5" width="360" height="15"/>
+<text class="tl" x="0" y="163.5">Medieval Madness (Williams 1997)</text>
+<line class="move up" x1="137.4" y1="174.5" x2="200.2" y2="174.5"/>
+<circle class="ring up" cx="133" cy="174.5" r="3.4"/>
+<circle class="dot up" cx="200.2" cy="174.5" r="3.4"/>
+<rect class="plain" x="0" y="181.5" width="360" height="15"/>
+<text class="tl" x="0" y="192.5">Monster Bash (Williams 1998)</text>
+<line class="move up" x1="140.7" y1="203.5" x2="199" y2="203.5"/>
+<circle class="ring up" cx="136.3" cy="203.5" r="3.4"/>
+<circle class="dot up" cx="199" cy="203.5" r="3.4"/>
+<rect class="plain" x="0" y="210.5" width="360" height="15"/>
+<text class="tl" x="0" y="221.5">Monster Bash (Williams 1998), pack PuP</text>
+<line class="move down" x1="190.2" y1="232.5" x2="183.4" y2="232.5"/>
+<circle class="ring down" cx="194.6" cy="232.5" r="3.4"/>
+<circle class="dot down" cx="183.4" cy="232.5" r="3.4"/>
+<rect class="plain" x="0" y="239.5" width="360" height="15"/>
+<text class="tl" x="0" y="250.5">Laser War (Data East 1987)</text>
+<line class="move down" x1="221" y1="261.5" x2="189.5" y2="261.5"/>
+<circle class="ring down" cx="225.4" cy="261.5" r="3.4"/>
+<circle class="dot down" cx="189.5" cy="261.5" r="3.4"/>
+<rect class="plain" x="0" y="268.5" width="360" height="15"/>
+<text class="tl" x="0" y="279.5">Hollywood Heat (Gottlieb 1986)</text>
+<line class="move down" x1="242.8" y1="290.5" x2="191.2" y2="290.5"/>
+<circle class="ring down" cx="247.2" cy="290.5" r="3.4"/>
+<circle class="dot down" cx="191.2" cy="290.5" r="3.4"/>
+<rect class="plain" x="0" y="297.5" width="360" height="15"/>
+<text class="tl" x="0" y="308.5">Gold Mine (Williams 1988)</text>
+<line class="move down" x1="242.8" y1="319.5" x2="192.9" y2="319.5"/>
+<circle class="ring down" cx="247.2" cy="319.5" r="3.4"/>
+<circle class="dot down" cx="192.9" cy="319.5" r="3.4"/>
+<rect class="plain" x="0" y="326.5" width="360" height="15"/>
+<text class="tl" x="0" y="337.5">Batman (Data East 1991)</text>
+<line class="move down" x1="246.2" y1="348.5" x2="190.1" y2="348.5"/>
+<circle class="ring down" cx="250.6" cy="348.5" r="3.4"/>
+<circle class="dot down" cx="190.1" cy="348.5" r="3.4"/>
+<rect class="plain" x="0" y="355.5" width="360" height="15"/>
+<text class="tl" x="0" y="366.5">Dennis Lillee's Howzat! (Hankin 1980)</text>
+<line class="move down" x1="259" y1="377.5" x2="192.3" y2="377.5"/>
+<circle class="ring down" cx="263.4" cy="377.5" r="3.4"/>
+<circle class="dot down" cx="192.3" cy="377.5" r="3.4"/>
+<rect class="plain" x="0" y="384.5" width="360" height="15"/>
+<text class="tl" x="0" y="395.5">Naruto Pinball (Original 2024), pack PuP</text>
+<line class="move down" x1="268" y1="406.5" x2="192.3" y2="406.5"/>
+<circle class="ring down" cx="272.4" cy="406.5" r="3.4"/>
+<circle class="dot down" cx="192.3" cy="406.5" r="3.4"/>
+<rect class="plain" x="0" y="413.5" width="360" height="15"/>
+<text class="tl" x="0" y="424.5">Cactus Canyon Continued (Original 2019), jeu P-ROC</text>
+<line class="move down" x1="290.4" y1="435.5" x2="190.6" y2="435.5"/>
+<circle class="ring down" cx="294.8" cy="435.5" r="3.4"/>
+<circle class="dot down" cx="190.6" cy="435.5" r="3.4"/>
+<rect class="plain" x="0" y="460" width="360" height="42"/>
+<text class="t tb" x="0" y="476">Sons mécaniques de la table</text>
+<text class="ts tm" x="0" y="493">11 sources, 8,5 LU d'écart, puis 3,5</text>
+<rect class="plain" x="0" y="504.5" width="360" height="15"/>
+<text class="tl" x="0" y="515.5">Naruto Pinball (Original 2024)</text>
+<line class="move down" x1="214.2" y1="526.5" x2="199.6" y2="526.5"/>
+<circle class="ring down" cx="218.6" cy="526.5" r="3.4"/>
+<circle class="dot down" cx="199.6" cy="526.5" r="3.4"/>
+<rect class="plain" x="0" y="533.5" width="360" height="15"/>
+<text class="tl" x="0" y="544.5">Apollo 13 (Sega 1995)</text>
+<line class="move down" x1="224.9" y1="555.5" x2="206.9" y2="555.5"/>
+<circle class="ring down" cx="229.3" cy="555.5" r="3.4"/>
+<circle class="dot down" cx="206.9" cy="555.5" r="3.4"/>
+<rect class="plain" x="0" y="562.5" width="360" height="15"/>
+<text class="tl" x="0" y="573.5">Hollywood Heat (Gottlieb 1986)</text>
+<line class="move down" x1="232.2" y1="584.5" x2="189" y2="584.5"/>
+<circle class="ring down" cx="236.6" cy="584.5" r="3.4"/>
+<circle class="dot down" cx="189" cy="584.5" r="3.4"/>
+<rect class="plain" x="0" y="591.5" width="360" height="15"/>
+<text class="tl" x="0" y="602.5">Dennis Lillee's Howzat! (Hankin 1980)</text>
+<line class="move down" x1="236.1" y1="613.5" x2="190.6" y2="613.5"/>
+<circle class="ring down" cx="240.5" cy="613.5" r="3.4"/>
+<circle class="dot down" cx="190.6" cy="613.5" r="3.4"/>
+<rect class="plain" x="0" y="620.5" width="360" height="15"/>
+<text class="tl" x="0" y="631.5">Medieval Madness (Williams 1997)</text>
+<line class="move down" x1="239.4" y1="642.5" x2="195.1" y2="642.5"/>
+<circle class="ring down" cx="243.8" cy="642.5" r="3.4"/>
+<circle class="dot down" cx="195.1" cy="642.5" r="3.4"/>
+<rect class="plain" x="0" y="649.5" width="360" height="15"/>
+<text class="tl" x="0" y="660.5">Cactus Canyon Continued (Original 2019)</text>
+<line class="move down" x1="241.7" y1="671.5" x2="187.3" y2="671.5"/>
+<circle class="ring down" cx="246.1" cy="671.5" r="3.4"/>
+<circle class="dot down" cx="187.3" cy="671.5" r="3.4"/>
+<rect class="plain" x="0" y="678.5" width="360" height="15"/>
+<text class="tl" x="0" y="689.5">Attack from Mars (Bally 1995)</text>
+<line class="move down" x1="243.4" y1="700.5" x2="190.1" y2="700.5"/>
+<circle class="ring down" cx="247.8" cy="700.5" r="3.4"/>
+<circle class="dot down" cx="190.1" cy="700.5" r="3.4"/>
+<rect class="plain" x="0" y="707.5" width="360" height="15"/>
+<text class="tl" x="0" y="718.5">Gold Mine (Williams 1988)</text>
+<line class="move down" x1="247.3" y1="729.5" x2="191.2" y2="729.5"/>
+<circle class="ring down" cx="251.7" cy="729.5" r="3.4"/>
+<circle class="dot down" cx="191.2" cy="729.5" r="3.4"/>
+<rect class="plain" x="0" y="736.5" width="360" height="15"/>
+<text class="tl" x="0" y="747.5">Monster Bash (Williams 1998)</text>
+<line class="move down" x1="253.4" y1="758.5" x2="191.8" y2="758.5"/>
+<circle class="ring down" cx="257.8" cy="758.5" r="3.4"/>
+<circle class="dot down" cx="191.8" cy="758.5" r="3.4"/>
+<rect class="plain" x="0" y="765.5" width="360" height="15"/>
+<text class="tl" x="0" y="776.5">Batman (Data East 1991)</text>
+<line class="move down" x1="261.8" y1="787.5" x2="188.4" y2="787.5"/>
+<circle class="ring down" cx="266.2" cy="787.5" r="3.4"/>
+<circle class="dot down" cx="188.4" cy="787.5" r="3.4"/>
+<rect class="plain" x="0" y="794.5" width="360" height="15"/>
+<text class="tl" x="0" y="805.5">Laser War (Data East 1987)</text>
+<line class="move down" x1="261.8" y1="816.5" x2="193.4" y2="816.5"/>
+<circle class="ring down" cx="266.2" cy="816.5" r="3.4"/>
+<circle class="dot down" cx="193.4" cy="816.5" r="3.4"/>
+<circle class="ring nt" cx="8" cy="851" r="4.5"/><text class="ts tm" x="20" y="855">sans Loudness</text>
+<circle class="dot nt" cx="178" cy="851" r="4.5"/><text class="ts tm" x="190" y="855">avec Loudness</text>
+<circle class="dot up" cx="8" cy="869" r="4.5"/><text class="ts tm" x="20" y="873">monté</text>
+<circle class="dot down" cx="178" cy="869" r="4.5"/><text class="ts tm" x="190" y="873">baissé</text>
+</svg></div><figcaption>Niveaux en LUFS, mesurés par VPX bille en jeu. Plus à droite, c'est plus fort, et 1 LU vaut 1 dB.</figcaption></figure>
 
 <h2 id="code">Dans le code</h2>
 <ul class="files"><li><code>src/audio/LoudnessNormalizer</code><span>un bus par voie : la mesure, applique son gain, tient le fichier</span></li><li><code>src/audio/LoudnessMeter</code><span>la mesure BS.1770, gardée en histogramme qui s'additionne</span></li><li><code>src/audio/OutputLimiter</code><span>le limiteur et les compteurs de chaque sortie</span></li><li><code>src/core/GameSession.cpp</code><span>commence et termine la mesure avec la table</span></li><li><code>src/core/player.cpp</code><span>dit quand une bille est en jeu, fait calculer une fois par seconde les gains d'une première partie, applique un réglage changé en cours de partie</span></li><li><code>plugins/pinmame/PinMAMEPlugin.cpp</code><span>demande à VPX si Loudness est actif (AudioLaneMixer répond), et fait alors jouer les cartes DCS et Pinball 2000 à leur volume le plus fort</span></li><li><code>src/ui/live/ingameui/AudioSettingsPage</code><span>la section Loudness de la page Audio</span></li><li><code>tests/audio/test-loudness.cpp</code><span>les tests</span></li></ul>
