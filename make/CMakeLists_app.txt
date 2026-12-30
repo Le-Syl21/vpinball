@@ -216,6 +216,15 @@ if(PLATFORM STREQUAL "windows")
       $<$<CONFIG:Release>:$<$<COMPILE_LANGUAGE:C>:${OPT_COMMON}>>
    )
 
+   # MSVC 19.52 writes AVX instructions (vpxor) in functions where whole program optimization inlines the UCRT's
+   # wmemchr/wmemcmp, whatever /arch says: illegal instruction on CPUs without AVX (#4709). These two files hold the
+   # functions hit so far (ScriptGlobalTable::get_Setting, FindWindowsFontFile). To remove with the fixed compiler.
+   set_source_files_properties(
+      src/core/ScriptGlobalTable.cpp
+      src/renderer/TextRenderer.cpp
+      PROPERTIES COMPILE_OPTIONS "$<$<CONFIG:Release>:/GL->"
+   )
+
    set(BUILD_LIBS_DIR "${CMAKE_SOURCE_DIR}/third-party/build-libs/windows-${ARCH}")
    set(RUNTIME_LIBS_DIR "${CMAKE_SOURCE_DIR}/third-party/runtime-libs/windows-${ARCH}")
 
