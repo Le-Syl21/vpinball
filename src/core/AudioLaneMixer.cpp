@@ -50,8 +50,6 @@ AudioLaneMixer::~AudioLaneMixer()
    msgApi->UnsubscribeMsg(m_onControllersChangedMsgId, OnControllersChanged, this);
    msgApi->ReleaseMsgID(m_onControllersChangedMsgId);
    msgApi->ReleaseMsgID(m_getControllersMsgId);
-   if (VPX::LoudnessNormalizer* const normalizer = m_audioPlayer.GetLoudnessNormalizer(); normalizer)
-      normalizer->SetKnownLevels({});
 }
 
 void AudioLaneMixer::ClearLanes()
@@ -125,7 +123,9 @@ void AudioLaneMixer::OnGetAudioLeveling(const unsigned int msgId, void* userData
 }
 
 // The sound of a PinMAME game has a level known beforehand (LoudnessCatalog.h): when it is a loud one, Loudness
-// starts from it on a table it never heard, instead of letting the first game begin at the level of the ROM
+// starts from it on a table it never heard, instead of letting the first game begin at the level of the ROM.
+// A game that stops does not take its level back: its lane keeps its gain while what is left of its sound plays,
+// until the table is closed (GameSession)
 void AudioLaneMixer::OnControllersChanged(const unsigned int msgId, void* userData, void* msgData)
 {
    const AudioLaneMixer* const me = static_cast<AudioLaneMixer*>(userData);
@@ -134,10 +134,12 @@ void AudioLaneMixer::OnControllersChanged(const unsigned int msgId, void* userDa
       return;
    const MsgPluginAPI* const msgApi = &me->m_pluginManager.GetMsgAPI();
    std::vector<VPX::LoudnessNormalizer::KnownLevel> levels;
+   bool game = false;
    for (const ControllerDef& controller : PinballPlugin::Controller::GetCtrlItems<ControllerDef>(msgApi, me->m_pluginAPI.GetVPXEndPointId(), me->m_getControllersMsgId))
    {
       if (PinballPlugin::Controller::CtrlGetGameNamespace(controller.gameId) != std::string_view("pinmame"))
          continue;
+      game = true;
       const string rom(PinballPlugin::Controller::CtrlGetGameKey(controller.gameId));
       const std::optional<VPX::RomLoudness> known = VPX::FindRomLoudness(rom);
       if (!known)
@@ -146,9 +148,9 @@ void AudioLaneMixer::OnControllersChanged(const unsigned int msgId, void* userDa
       MsgEndpointInfo info {};
       msgApi->GetEndpointInfo(controller.endpointId, &info);
       levels.push_back({ info.id ? info.id : std::to_string(controller.endpointId), known->loudness, known->peak });
-      PLOGI << std::format("The loudness of the sound of '{}' at its factory volume is known: {:.1f} LUFS", rom, known->loudness);
    }
-   normalizer->SetKnownLevels(levels);
+   if (game)
+      normalizer->SetKnownLevels(levels);
 }
 
 void AudioLaneMixer::OnAudioUpdated(const unsigned int msgId, void* userData, void* msgData)

@@ -615,6 +615,7 @@ void GameSession::ShutdownTableSession(Player& host)
    if (host.m_audioLaneMixer)
       host.m_audioLaneMixer->ClearLanes();
    host.m_audioPlayer->EndLoudnessSession(); // Once every source is stopped
+   host.m_audioPlayer->ClearKnownLoudness();
 
    delete m_physics;
    m_physics = nullptr;
