@@ -24,10 +24,14 @@ namespace VPX
 //
 // The sources of a lane are attached to the bus of the lane instead of the endpoint of their engine. During a
 // session the bus measures what the lane plays (BS.1770 integrated loudness and peak, as played with the main
-// volumes at 100 %), while the host says the table is being played, and applies the gain of the lane. Measurements are kept per table, in a file given by the
-// host, and added from session to session. The gain of a session only depends on the previous sessions:
-// target - measured loudness, limited so that the measured peak stays below -1 dBFS. The gain of a lane that learns
-// is the same one, from what was measured so far, this session included.
+// volumes at 100 %), while the host says the table is being played, and applies the gain of the lane. Measurements are
+// kept per table, in a file given by the host, and added from session to session up to kMemorySeconds of sound per
+// lane: beyond, the older ones fade as new ones come, so a source whose level changed (the volume set in the game's
+// menu, another pack) finds its gain again in a few games. The gain of a session only depends on the previous
+// sessions: target - measured loudness, never more than kMaxGain, and limited so that the measured peak stays below
+// -1 dBFS. The gain of a lane that learns is the same one, from what was measured so far, this session included.
+// Until enough of it was heard, it is the gain of the level known for the lane beforehand, if there is one and if it
+// turns the lane down (SetKnownLevels): a loud table then plays at the target from its first sound.
 //
 // Without a session the buses pass the audio through, unmeasured and unchanged.
 class LoudnessNormalizer final
@@ -38,6 +42,8 @@ public:
    static constexpr float kMinGatedSeconds = 30.f; // Sound needed, over the sessions, before a lane gets a gain
    static constexpr float kLearnDecibelsPerSecond = 1.f; // How fast the gain of a lane that learns moves
    static constexpr float kPeakCeiling = 0.8912509f; // -1 dBFS
+   static constexpr float kMaxGain = 31.622777f; // +30 dB: a source that is next to silent is not turned up further, with its noise
+   static constexpr float kMemorySeconds = 1800.f; // Sound remembered per lane, over the sessions
 
    LoudnessNormalizer();
    ~LoudnessNormalizer();
@@ -77,6 +83,20 @@ public:
    // Main volumes of the outputs, which the measurements are compensated for
    void SetMainVolume(float backglassVolume, float playfieldVolume);
 
+   // What is known of a lane before the table was ever heard: the loudness (LUFS) and the peak (linear) of its
+   // source, measured elsewhere (the sound of a ROM: see LoudnessCatalog.h). When this level is over the target, a
+   // lane that learns starts with its gain instead of its own level, from its first sound, until enough of it was
+   // heard here: it then moves to the gain of what was measured, as any lane that learns. A level under the target
+   // is not used: a known level turns a lane down, never up (see SetLaneGain)
+   struct KnownLevel
+   {
+      string laneId;
+      float loudness;
+      float peak;
+   };
+   // Replaces the ones set before. They are kept from session to session, until they are replaced
+   void SetKnownLevels(const std::vector<KnownLevel>& levels);
+
    // Linear gain bringing a lane to the target
    static float ComputeGain(float loudness, float gatedSeconds, float peak, float targetLUFS);
 
@@ -91,6 +111,7 @@ public:
       float totalPeak;
       float gain; // Applied during this session (linear). For a lane that learns: the one it is moving to
       bool learning; // The lane had no gain when the session began: its gain follows what is measured
+      bool known; // A lane that learns, not heard enough yet: turned down to the level known for it beforehand
    };
    // Lanes that played something, sorted by id: the state of the running session, or what the last one ended with
    std::vector<LaneReport> GetReport() const;
@@ -100,7 +121,14 @@ private:
    struct Stored
    {
       LoudnessHistogram histogram;
-      float peak = 0.f;
+      float peak = 0.f; // The highest of the sessions remembered
+      std::vector<std::pair<float, float>> peaks; // Peak and seconds of sound of each of them, the oldest first
+
+      // Adds a session. Past kMemorySeconds of sound, what was measured before fades by as much as the session
+      // brings, and the peak of a session is forgotten once the ones after it fill the memory
+      void AddSession(const LoudnessHistogram& session, float sessionPeak);
+      void SetPeaks(const string& text); // From their text form, 'peak:seconds' pairs separated by spaces
+      string GetPeaks() const;
    };
 
    void Load();
@@ -108,6 +136,7 @@ private:
    void UpdateMeasureScale(Lane& lane) const;
    float GetStoredGain(const string& laneId) const;
    bool HasStoredGain(const string& laneId) const;
+   static bool IsHeardEnough(const LoudnessHistogram& histogram);
    Stored GetTotal(Lane& lane) const;
    void SetLaneGain(Lane& lane) const;
    static void OnProcess(void* pNode, const float** ppFramesIn, uint32_t* pFrameCountIn, float** ppFramesOut, uint32_t* pFrameCountOut);
@@ -115,6 +144,7 @@ private:
    mutable std::mutex m_mutex;
    std::vector<std::unique_ptr<Lane>> m_lanes;
    std::map<string, Stored> m_stored; // Measurements of the previous sessions, by lane id
+   std::map<string, KnownLevel> m_known; // By lane id
    std::vector<LaneReport> m_lastReport;
    std::filesystem::path m_measureFile;
    float m_target = -28.f;

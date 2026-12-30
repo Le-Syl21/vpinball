@@ -42,7 +42,9 @@ struct LoudnessNormalizer::Lane
    LoudnessMeter meter; // What the lane played during the session
    std::atomic<float> gain { 1.f };
    bool learning = false; // Session side: the lane had no gain when the session began, see UpdateLearning
-   bool learned = false; // It was given one since
+   bool learned = false; // Enough of it was heard since: its gain is the one of what was measured
+   bool known = false; // Its gain is the one of a level known beforehand, see SetKnownLevels
+   bool knownSaid = false; // The log says it once per session
    // Counts the gains to be reached at once (in kGainRampMs while the lane plays): all of them but the ones a lane
    // gets as it learns, which are reached at kLearnDecibelsPerSecond. Changed after the gain, read before it
    std::atomic<uint32_t> gainsAtOnce { 0 };
@@ -66,7 +68,7 @@ float LoudnessNormalizer::ComputeGain(const float loudness, const float gatedSec
 {
    if (gatedSeconds < kMinGatedSeconds || loudness <= LoudnessHistogram::kSilence)
       return 1.f;
-   float gain = powf(10.f, (targetLUFS - loudness) / 20.f);
+   float gain = min(powf(10.f, (targetLUFS - loudness) / 20.f), kMaxGain);
    if (peak * gain > kPeakCeiling)
       gain = kPeakCeiling / peak;
    return gain;
@@ -82,8 +84,10 @@ void LoudnessNormalizer::OnProcess(void* pNode, const float** ppFramesIn, uint32
 
    if (const float scale = lane->measureScale.load(std::memory_order_relaxed); scale > 0.f)
    {
-      std::lock_guard lock(lane->mutex);
-      lane->meter.Process(in, frameCount, scale);
+      // The audio thread never waits: while the session reads the meter (a few times a second at most), what the
+      // lane plays is not measured
+      if (const std::unique_lock lock(lane->mutex, std::try_to_lock); lock.owns_lock())
+         lane->meter.Process(in, frameCount, scale);
    }
 
    const uint32_t gainsAtOnce = lane->gainsAtOnce.load();
@@ -192,7 +196,7 @@ void* LoudnessNormalizer::GetLaneBus(ma_engine* engine, const string& laneId, co
    if (IsActive())
    {
       lane->learning = !HasStoredGain(laneId);
-      lane->learned = false;
+      lane->learned = lane->knownSaid = false;
       SetLaneGain(*lane);
       lane->gainsAtOnce++;
       UpdateMeasureScale(*lane);
@@ -207,10 +211,15 @@ float LoudnessNormalizer::GetStoredGain(const string& laneId) const
    return it == m_stored.end() ? 1.f : ComputeGain(it->second.histogram.GetIntegratedLoudness(), it->second.histogram.GetGatedSeconds(), it->second.peak, m_target);
 }
 
+bool LoudnessNormalizer::IsHeardEnough(const LoudnessHistogram& histogram)
+{
+   return histogram.GetGatedSeconds() >= kMinGatedSeconds && histogram.GetIntegratedLoudness() > LoudnessHistogram::kSilence;
+}
+
 bool LoudnessNormalizer::HasStoredGain(const string& laneId) const
 {
    const auto it = m_stored.find(laneId);
-   return it != m_stored.end() && it->second.histogram.GetGatedSeconds() >= kMinGatedSeconds && it->second.histogram.GetIntegratedLoudness() > LoudnessHistogram::kSilence;
+   return it != m_stored.end() && IsHeardEnough(it->second.histogram);
 }
 
 // What was measured for a lane over all the sessions, the running one included
@@ -226,16 +235,53 @@ LoudnessNormalizer::Stored LoudnessNormalizer::GetTotal(Lane& lane) const
 }
 
 // The gain of a lane of the running session: the one of the previous sessions, or for a lane that learns the one of
-// what was measured so far
+// what was measured so far, and before enough was measured the one of the level known for it beforehand
 void LoudnessNormalizer::SetLaneGain(Lane& lane) const
 {
+   lane.known = false;
    if (!lane.learning)
    {
       lane.gain = GetStoredGain(lane.id);
       return;
    }
    const Stored total = GetTotal(lane);
+   if (const auto it = m_known.find(lane.id); it != m_known.end() && !IsHeardEnough(total.histogram))
+   {
+      // Only to turn a source down. The level known for a game is the one of its factory volume, and its player may
+      // have turned it up in its menu: turned up further from a level it does not play at, it would be far too loud.
+      // This way, a table never starts louder than it does without a known level
+      if (const float gain = ComputeGain(it->second.loudness, kMinGatedSeconds, it->second.peak, m_target); gain < 1.f)
+      {
+         lane.gain = gain;
+         lane.known = true;
+         if (!lane.knownSaid)
+         {
+            lane.knownSaid = true;
+            PLOGI << std::format("Loudness of '{}': never heard enough on this table, it starts from the level known for its game ({:.1f} LUFS): gain {:+.1f} dB for a target of {:.1f} LUFS", lane.id,
+               it->second.loudness, ToDecibels(gain), m_target);
+         }
+         return;
+      }
+   }
    lane.gain = ComputeGain(total.histogram.GetIntegratedLoudness(), total.histogram.GetGatedSeconds(), total.peak, m_target);
+}
+
+void LoudnessNormalizer::SetKnownLevels(const std::vector<KnownLevel>& levels)
+{
+   std::lock_guard lock(m_mutex);
+   m_known.clear();
+   for (const KnownLevel& level : levels)
+      if (level.loudness > LoudnessHistogram::kSilence && std::isfinite(level.loudness) && std::isfinite(level.peak) && level.peak >= 0.f)
+         m_known[level.laneId] = level;
+   if (!IsActive())
+      return;
+   for (const auto& lane : m_lanes)
+      if (lane->learning && !lane->learned)
+      {
+         // A game is starting: its lane has this gain from its first sound
+         SetLaneGain(*lane);
+         lane->gainsAtOnce++;
+      }
 }
 
 void LoudnessNormalizer::UpdateLearning()
@@ -248,13 +294,14 @@ void LoudnessNormalizer::UpdateLearning()
       if (!lane->learning)
          continue;
       SetLaneGain(*lane); // Reached slowly: see Lane::gainsAtOnce
-      if (const float gain = lane->gain.load(std::memory_order_relaxed); !lane->learned && gain != 1.f)
-      {
-         lane->learned = true;
-         const Stored total = GetTotal(*lane);
-         PLOGI << std::format("Loudness of '{}': {:.0f} s of it were heard, at {:.1f} LUFS: it learns its gain during this session, now {:+.1f} dB for a target of {:.1f} LUFS", lane->id,
-            total.histogram.GetGatedSeconds(), total.histogram.GetIntegratedLoudness(), ToDecibels(gain), m_target);
-      }
+      if (lane->learned)
+         continue;
+      const Stored total = GetTotal(*lane);
+      if (!IsHeardEnough(total.histogram))
+         continue;
+      lane->learned = true;
+      PLOGI << std::format("Loudness of '{}': {:.0f} s of it were heard, at {:.1f} LUFS: it learns its gain during this session, now {:+.1f} dB for a target of {:.1f} LUFS", lane->id,
+         total.histogram.GetGatedSeconds(), total.histogram.GetIntegratedLoudness(), ToDecibels(lane->gain.load(std::memory_order_relaxed)), m_target);
    }
 }
 
@@ -309,7 +356,7 @@ void LoudnessNormalizer::BeginSession(const std::filesystem::path& measureFile, 
          lane->meter.Clear();
       }
       lane->learning = !HasStoredGain(lane->id);
-      lane->learned = false;
+      lane->learned = lane->knownSaid = false;
       SetLaneGain(*lane);
       lane->gainsAtOnce++;
       UpdateMeasureScale(*lane);
@@ -343,13 +390,15 @@ void LoudnessNormalizer::ResetMeasurements()
    m_lastReport.clear();
    for (const auto& lane : m_lanes)
    {
-      // Back to its own level, then learning again
+      // Back to its own level, or to the one known for it beforehand, then learning again
       lane->learning = true;
-      lane->learned = false;
-      lane->gain = 1.f;
+      lane->learned = lane->knownSaid = false;
+      {
+         std::lock_guard laneLock(lane->mutex);
+         lane->meter.Clear();
+      }
+      SetLaneGain(*lane);
       lane->gainsAtOnce++;
-      std::lock_guard laneLock(lane->mutex);
-      lane->meter.Clear();
    }
    if (!m_measureFile.empty())
    {
@@ -375,6 +424,7 @@ std::vector<LoudnessNormalizer::LaneReport> LoudnessNormalizer::GetReport() cons
       item.id = lane->id;
       item.gain = lane->gain.load(std::memory_order_relaxed);
       item.learning = lane->learning;
+      item.known = lane->known;
       {
          std::lock_guard laneLock(lane->mutex);
          const LoudnessHistogram& session = lane->meter.GetHistogram();
@@ -406,14 +456,12 @@ void LoudnessNormalizer::EndSession()
    {
       lane->gain = 1.f;
       lane->gainsAtOnce++;
-      lane->learning = false;
+      lane->learning = lane->known = false;
       lane->measureScale = 0.f;
       std::lock_guard laneLock(lane->mutex);
       if (lane->meter.GetHistogram().GetGatedBlockCount() != 0)
       {
-         Stored& stored = m_stored[lane->id];
-         stored.histogram.Add(lane->meter.GetHistogram());
-         stored.peak = max(stored.peak, lane->meter.GetPeak());
+         m_stored[lane->id].AddSession(lane->meter.GetHistogram(), lane->meter.GetPeak());
          measured = true;
       }
       lane->meter.Clear();
@@ -426,10 +474,76 @@ void LoudnessNormalizer::EndSession()
          ? std::format("{:.1f} LUFS over {:.0f} s, peak {:.1f} dBFS", lane.sessionLoudness, lane.sessionSeconds, ToDecibels(lane.sessionPeak))
          : "not played"s;
       PLOGI << std::format("Loudness of '{}': {}, gain {:+.1f} dB{} for a target of {:.1f} LUFS (all sessions: {:.1f} LUFS over {:.0f} s, peak {:.1f} dBFS)", lane.id, played,
-         ToDecibels(lane.gain), !lane.learning ? string() : lane.gain != 1.f ? " learned during this session"s : " (not enough of it heard yet)"s, m_target, lane.totalLoudness, lane.totalSeconds,
+         ToDecibels(lane.gain),
+         !lane.learning ? string() : lane.known ? " from the level known for its game (not enough of it heard yet)"s : lane.gain != 1.f ? " learned during this session"s : " (not enough of it heard yet)"s,
+         m_target, lane.totalLoudness, lane.totalSeconds,
          ToDecibels(lane.totalPeak));
    }
    m_lastReport = std::move(report);
+}
+
+void LoudnessNormalizer::Stored::AddSession(const LoudnessHistogram& session, const float sessionPeak)
+{
+   static constexpr size_t maxPeaks = 64;
+   const float seconds = session.GetGatedSeconds();
+   if (const float kept = histogram.GetGatedSeconds(); kept + seconds > kMemorySeconds)
+      histogram.Scale(max(0.f, kMemorySeconds - seconds) / kept);
+   histogram.Add(session);
+   peaks.emplace_back(sessionPeak, seconds);
+   float newer = 0.f;
+   for (const auto& [value, heard] : peaks)
+      newer += heard;
+   while (peaks.size() > 1 && newer - peaks.front().second >= kMemorySeconds)
+   {
+      newer -= peaks.front().second;
+      peaks.erase(peaks.begin());
+   }
+   // Many very short sessions: the 2 oldest ones count as one
+   while (peaks.size() > maxPeaks)
+   {
+      peaks[1] = { max(peaks[0].first, peaks[1].first), peaks[0].second + peaks[1].second };
+      peaks.erase(peaks.begin());
+   }
+   peak = 0.f;
+   for (const auto& [value, heard] : peaks)
+      peak = max(peak, value);
+}
+
+void LoudnessNormalizer::Stored::SetPeaks(const string& text)
+{
+   peaks.clear();
+   peak = 0.f;
+   size_t pos = 0;
+   while (pos < text.size())
+   {
+      const size_t end = min(text.find(' ', pos), text.size());
+      const string item = text.substr(pos, end - pos);
+      pos = end + 1;
+      const size_t colon = item.find(':');
+      if (colon == string::npos)
+         continue;
+      try
+      {
+         const float value = std::stof(item.substr(0, colon));
+         const float heard = std::stof(item.substr(colon + 1));
+         if (std::isfinite(value) && value >= 0.f && std::isfinite(heard) && heard >= 0.f)
+         {
+            peaks.emplace_back(value, heard);
+            peak = max(peak, value);
+         }
+      }
+      catch (...)
+      {
+      }
+   }
+}
+
+string LoudnessNormalizer::Stored::GetPeaks() const
+{
+   string text;
+   for (const auto& [value, heard] : peaks)
+      text += std::format("{}{:.6f}:{:.1f}", text.empty() ? "" : " ", value, heard);
+   return text;
 }
 
 void LoudnessNormalizer::Load()
@@ -455,8 +569,17 @@ void LoudnessNormalizer::Load()
       {
          continue;
       }
-      if (stored.histogram.GetGatedBlockCount() != 0 && std::isfinite(stored.peak) && stored.peak >= 0.f)
-         m_stored[section] = stored;
+      if (stored.histogram.GetGatedBlockCount() == 0 || !std::isfinite(stored.peak) || stored.peak < 0.f)
+         continue;
+      // A file written before the sessions were remembered apart has one peak for all of them
+      const float peak = stored.peak;
+      stored.SetPeaks(values.has("Peaks") ? values.get("Peaks") : string());
+      if (stored.peaks.empty())
+      {
+         stored.peaks.emplace_back(peak, stored.histogram.GetGatedSeconds());
+         stored.peak = peak;
+      }
+      m_stored[section] = stored;
    }
 }
 
@@ -469,6 +592,7 @@ void LoudnessNormalizer::Save() const
    for (const auto& [id, stored] : m_stored)
    {
       ini[id]["Peak"] = std::format("{:.6f}", stored.peak);
+      ini[id]["Peaks"] = stored.GetPeaks();
       ini[id]["Loudness"] = std::format("{:.2f}", stored.histogram.GetIntegratedLoudness()); // For the reader of the file: derived from the blocks
       ini[id]["Blocks"] = stored.histogram.ToString();
    }

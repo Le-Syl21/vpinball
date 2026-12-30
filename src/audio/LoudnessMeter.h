@@ -24,6 +24,9 @@ public:
 
    void AddBlock(double meanSquare); // K-weighted mean square of a block, summed over its channels
    void Add(const LoudnessHistogram& other);
+   // Scales the counts by a factor between 0 and 1, for measurements that fade as new ones come. What the rounding of
+   // a bin leaves goes to the next bin in use: the whole keeps its shape, and its sum to a block
+   void Scale(double factor);
    void Clear();
 
    // Integrated loudness in LUFS (relative gate 10 LU below the absolute gated loudness), kSilence if no block passed the absolute gate

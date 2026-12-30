@@ -16,6 +16,8 @@ set(VPX_SOURCES
    src/audio/AudioPlayer.h
    src/audio/AudioStreamPlayer.cpp
    src/audio/AudioStreamPlayer.h
+   src/audio/LoudnessCatalog.cpp
+   src/audio/LoudnessCatalog.h
    src/audio/LoudnessMeter.cpp
    src/audio/LoudnessMeter.h
    src/audio/LoudnessNormalizer.cpp
