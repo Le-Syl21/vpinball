@@ -853,6 +853,42 @@ TEST_CASE("Loudness normalizer sessions")
          normalizer.EndSession();
       }
 
+      SUBCASE("what an earlier build measured of a PuP pack is measured again: the pack is not played at that level any more")
+      {
+         const std::filesystem::path file = MeasureFile("pup-level.loudness.ini"s);
+         normalizer.GetLaneBus(&engine, "PUP"s, LoudnessNormalizer::Output::Backglass);
+         {
+            // The file of a build that played the pack louder than PinUP Player does: it does not say how the pack was played
+            std::ofstream out(file);
+            out << "[Loudness]\nVersion = 1\n[PinMAME]\nPeak = 0.010000\nBlocks = 300:5000\n[PUP]\nPeak = 0.010000\nBlocks = 300:5000\n";
+         }
+         normalizer.BeginSession(file, -28.f);
+         std::vector<LoudnessNormalizer::LaneReport> report = normalizer.GetReport();
+         REQUIRE(report.size() == 1);
+         CHECK(report[0].id == "PinMAME"s); // The other sources keep what was measured of them
+         CHECK(report[0].gain == doctest::Approx(FromDecibels(12.05f)).epsilon(0.01));
+         play(60.f, 1.f, 0.f);
+         normalizer.EndSession();
+         {
+            // The file written from there says so
+            std::ifstream in(file);
+            const string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            CHECK(text.find("PuPVolumeCurve"s) != string::npos);
+            CHECK(text.find("[PUP]"s) == string::npos);
+         }
+         {
+            // And what is measured of the pack from there is kept
+            std::ofstream out(file);
+            out << "[Loudness]\nVersion = 1\nPuPVolumeCurve = 1\n[PUP]\nPeak = 0.010000\nBlocks = 300:5000\n";
+         }
+         normalizer.BeginSession(file, -28.f);
+         report = normalizer.GetReport();
+         REQUIRE(report.size() == 1);
+         CHECK(report[0].id == "PUP"s);
+         CHECK(report[0].gain == doctest::Approx(FromDecibels(12.05f)).epsilon(0.01));
+         normalizer.EndSession();
+      }
+
       SUBCASE("a damaged file is a table never measured")
       {
          const std::filesystem::path file = MeasureFile("damaged.loudness.ini"s);

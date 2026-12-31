@@ -19,6 +19,11 @@ namespace
 {
    constexpr int kFileVersion = 1;
    const string kFileSection = "Loudness"s;
+   // Says that the file was written by a build whose PuP plugin plays a pack at the level PinUP Player gives it. The
+   // builds before played the clips under level 100 louder, up to +20 dB for the ones meant to be silent: what they
+   // measured of a pack is not its level any more
+   const string kPupLevelKey = "PuPVolumeCurve"s;
+   const string kPupLane = "PUP"s;
 
    float ToDecibels(const float linear) { return linear > 0.f ? 20.f * log10f(linear) : -1000.f; }
 }
@@ -555,10 +560,13 @@ void LoudnessNormalizer::Load()
    const mINI::INIFile file(m_measureFile);
    if (!file.read(ini) || !ini.has(kFileSection) || ini[kFileSection]["Version"] != std::to_string(kFileVersion))
       return;
+   const bool pupLevelKept = ini[kFileSection].has(kPupLevelKey);
    for (const auto& [section, values] : ini)
    {
       if (section == kFileSection || !values.has("Blocks"))
          continue;
+      if (section == kPupLane && !pupLevelKept)
+         continue; // Measured again, at the level the pack now has
       Stored stored;
       stored.histogram = LoudnessHistogram::FromString(values.get("Blocks"));
       try
@@ -589,6 +597,7 @@ void LoudnessNormalizer::Save() const
       return;
    mINI::INIStructure ini;
    ini[kFileSection]["Version"] = std::to_string(kFileVersion);
+   ini[kFileSection][kPupLevelKey] = "1";
    for (const auto& [id, stored] : m_stored)
    {
       ini[id]["Peak"] = std::format("{:.6f}", stored.peak);
