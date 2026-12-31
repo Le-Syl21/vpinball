@@ -1393,6 +1393,7 @@ LoudnessTarget = -28</code></pre>
     └── Attack from Mars (Bally 1995).loudness.ini</code></pre>
 <pre><code>[Loudness]
 Version = 1
+PuPVolumeCurve = 1
 
 [PUP]
 Peak = 0.036351
@@ -1414,6 +1415,7 @@ Blocks = 55:1 63:1 66:1 74:1 91:1 96:1 102:1 …</code></pre>
 <p>Et celui de Cactus Canyon Continued, un jeu P-ROC : le jeu prend la place de la ROM.</p>
 <pre><code>[Loudness]
 Version = 1
+PuPVolumeCurve = 1
 
 [Playfield]
 Peak = 2.007432
@@ -1429,6 +1431,7 @@ Blocks = 224:1 235:3 240:1 269:1 277:1 281:1 …</code></pre>
 <p>Une section porte le nom de sa source : <code>PinMAME</code> pour la ROM, <code>AltSound</code> pour un pack AltSound, <code>PUP</code> pour un pack PuP, <code>PyProcGame</code> pour un jeu P-ROC, <code>Playfield</code> pour les sons mécaniques de la table, et <code>Backglass</code> pour ce que la table joue elle-même sur les enceintes du backglass, musique comprise.</p>
 <p><code>Loudness</code> est là pour que tu puisses lire le niveau. VPX travaille à partir de <code>Blocks</code>, le nombre de tranches de 0,4 s entendues à chaque niveau : c'est ce qui permet d'additionner les parties d'une table. <code>Peak</code> est le plus fort échantillon, où 1 est la pleine échelle.</p>
 <p><code>Peaks</code> est le plus fort échantillon de chaque partie que le fichier garde, avec les secondes de son que cette partie a apportées : deux parties ici. Le fichier garde 30 minutes de son par source. Au-delà, chaque nouvelle partie fait compter un peu moins les anciennes, et leurs crêtes sont oubliées à leur tour. Une source dont le niveau a changé, parce que tu as changé le volume dans le menu du jeu ou installé un autre pack, retrouve donc son gain au fil des parties suivantes.</p>
+<p><code>PuPVolumeCurve</code> indique que le fichier vient d'une version qui joue un pack PuP fait pour PinUP Player 1.x au niveau que ce lecteur lui donne. Les versions précédentes jouaient plus fort les clips réglés sous 100, et ceux réglés à 0, prévus muets, s'entendaient. Quand un fichier n'a pas cette ligne, ce qu'il contient du pack est écarté et le pack est mesuré de nouveau.</p>
 <p>Pour reprendre la mesure d'une table depuis le début, par exemple après avoir installé un autre pack PuP ou AltSound, utilise <em>Reset Loudness Measurements</em> dans la page Audio (F12). Supprimer le fichier quand VPX est fermé fait la même chose.</p>
 
 <h2 id="quiet-roms">Les ROM très faibles</h2>

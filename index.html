@@ -1393,6 +1393,7 @@ LoudnessTarget = -28</code></pre>
     └── Attack from Mars (Bally 1995).loudness.ini</code></pre>
 <pre><code>[Loudness]
 Version = 1
+PuPVolumeCurve = 1
 
 [PUP]
 Peak = 0.036351
@@ -1414,6 +1415,7 @@ Blocks = 55:1 63:1 66:1 74:1 91:1 96:1 102:1 …</code></pre>
 <p>And the one of Cactus Canyon Continued, a P-ROC game: the game takes the place of the ROM.</p>
 <pre><code>[Loudness]
 Version = 1
+PuPVolumeCurve = 1
 
 [Playfield]
 Peak = 2.007432
@@ -1429,6 +1431,7 @@ Blocks = 224:1 235:3 240:1 269:1 277:1 281:1 …</code></pre>
 <p>A section carries the name of its source: <code>PinMAME</code> for the ROM, <code>AltSound</code> for an AltSound pack, <code>PUP</code> for a PuP pack, <code>PyProcGame</code> for a P-ROC game, <code>Playfield</code> for the mechanical sounds of the table, and <code>Backglass</code> for what the table itself plays on the backglass speakers, music included.</p>
 <p><code>Loudness</code> is there for you to read. VPX works from <code>Blocks</code>, the number of 0.4 s slices heard at each level, which is what lets the games of a table add up. <code>Peak</code> is the highest sample, where 1 is full scale.</p>
 <p><code>Peaks</code> is the highest sample of each game the file remembers, with the seconds of sound that game brought: two games here. The file remembers 30 minutes of sound per source. Past that, each new game makes the older ones count a little less, and their peaks are dropped in turn. So a source whose level changed, because you changed the volume in the menu of the game or installed another pack, finds its gain again over the next games.</p>
+<p><code>PuPVolumeCurve</code> says that the file comes from a build that plays a PuP pack made for PinUP Player 1.x at the level that player gives it. Earlier builds played louder the clips set under level 100, and the ones set to 0, meant to be silent, could be heard. When a file does not have this line, what it holds of the pack is left out and the pack is measured again.</p>
 <p>To measure a table again from the start, for instance after installing another PuP or AltSound pack, use <em>Reset Loudness Measurements</em> in the Audio page (F12). Deleting the file while VPX is closed does the same.</p>
 
 <h2 id="quiet-roms">Very quiet ROMs</h2>
