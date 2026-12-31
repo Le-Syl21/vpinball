@@ -172,9 +172,12 @@ int PUPScreen::ResolveVolume(float volume, const PUPPlaylist* pPlaylist) const
 float PUPScreen::EffectiveVolume(int volume) const
 {
    const int scaled = std::clamp(static_cast<int>(std::lround(volume * m_volumeMultiplier / 100.0)), 1, 100);
-   // PinUP Player hands this level to libvlc_audio_set_volume, and its VLC (2.2.8) uses the cube of the level as the
-   // gain: 1 is silent, 50 is -18 dB. VPX uses the square root of a stream's volume as its gain, so the 6th power of
-   // the level gives the same gain here
+   // The 2.0 engine does not play through VLC: the level of its packs is used as it is
+   if (m_pManager->GetEngine() == PUPManager::Engine::PinUP20)
+      return m_mainVolume * static_cast<float>(scaled);
+   // PinUP Player 1.x hands this level to libvlc_audio_set_volume, and its VLC (2.2.8) uses the cube of the level as
+   // the gain: 1 is silent, 50 is -18 dB. VPX uses the square root of a stream's volume as its gain, so the 6th power
+   // of the level gives the same gain here
    const float level = static_cast<float>(scaled) / 100.f;
    const float gain = level * level * level;
    return m_mainVolume * 100.f * gain * gain;
