@@ -43,6 +43,10 @@ SORTED = {'pinmame', 'vpinmame'}
 LINK_OVER = 16 << 20
 # Time given to a table to load and to close, on top of the game
 GRACE = 180
+# Sources made of clips of very different levels: a short game hears too few of them to tell how far such a source
+# may be turned up. A game of half an hour on a PuP pack ended at +1 dB where its first 30 seconds said +17 dB
+CLIP_SOURCES = {'PUP'}
+DEFAULT_TARGET = -28.0
 
 PLAYER = r'''
 
@@ -450,11 +454,21 @@ class Scan:
         sources = read_measurements(measured)
         if not sources:
             raise Skip('VPX did not close by itself, and nothing was measured' if how == 'stuck' else 'no sound was measured: no ball was played')
+        notes = []
+        try:
+            level = float(get_ini(self.settings.replace('\r\n', '\n'), 'Player', 'LoudnessTarget') or DEFAULT_TARGET)
+        except ValueError:
+            level = DEFAULT_TARGET
+        left = [k for k, v in sources.items() if k in CLIP_SOURCES and v < level]
+        if left:
+            notes.append('%s left to be learned while you play: too little of it was heard to turn it up' % ', '.join(left))
+            sources = {k: v for k, v in sources.items() if k not in left}
+            if not sources:
+                raise Skip('only %s was heard, and too little of it' % ', '.join(left))
         target = self.target_of(table)
         os.makedirs(os.path.dirname(target), exist_ok=True)
-        shutil.copyfile(measured, target + '.part')
+        write_without(measured, target + '.part', left)
         os.replace(target + '.part', target)
-        notes = []
         if rom_of(script) and 'PinMAME' not in sources:
             notes.append('the ROM %s was not heard' % rom_of(script))
         if how == 'stuck':
@@ -497,6 +511,20 @@ def read_measurements(path):
     except OSError:
         pass
     return sources
+
+
+def write_without(source, target, sections):
+    """Copies a .loudness.ini file without the given sources."""
+    with open(source, encoding='utf-8', errors='surrogateescape', newline='') as f:
+        lines = f.readlines()
+    keep, out = True, []
+    for line in lines:
+        if line.startswith('['):
+            keep = line.strip()[1:-1] not in sections
+        if keep:
+            out.append(line)
+    with open(target, 'w', encoding='utf-8', errors='surrogateescape', newline='') as f:
+        f.writelines(out)
 
 
 def failed_before(report):
@@ -593,7 +621,7 @@ def main():
                 sources, notes = scan.measure(table)
                 result, detail = 'measured', ', '.join('%s %.1f LUFS' % (k, v) for k, v in sorted(sources.items()))
                 if notes:
-                    detail += ' (%s)' % ', '.join(notes)
+                    detail += ' (%s)' % '; '.join(notes)
                     scan.keep_log(table, logs)
             except Skip as e:
                 result, detail = 'not measured', str(e)
